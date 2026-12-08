@@ -60,11 +60,17 @@ module.exports = (problem, ext) => {
         const { index, title } = splitIndex(name);
         file = index ? `${index.toUpperCase()}. ${title}` : title;
     } else if (oj === "Code Force") {
-        // /contest/1333/problem/C, /problemset/problem/1333/C, /gym/100001/problem/A -> 1333C. Title
-        const m = url.pathname.match(/(?:contest|gym)\/(\d+)\/problem\/(\w+)/) ||
-                  url.pathname.match(/problemset\/problem\/(\d+)\/(\w+)/);
+        // /contest/2294/problem/A, /gym/100001/problem/A -> Codeforces Round 1139 (Div. 2)/A. Title
+        // /problemset/problem/1333/C                    -> 1333C. Title
         const { title } = splitIndex(name);
-        if (m) file = `${m[1]}${m[2]}. ${title}`;
+        const ps = url.pathname.match(/problemset\/problem\/(\d+)\/(\w+)/);
+        const m = url.pathname.match(/(?:contest|gym)\/(\d+)\/problem\/(\w+)/);
+        const contest = group.replace(/^Codeforces - /, "");
+        if (ps) file = `${ps[1]}${ps[2]}. ${title}`;
+        else if (m && contest && contest !== group) {
+            dir.push(contest);
+            file = `${m[2]}. ${title}`;
+        } else if (m) file = `${m[1]}${m[2]}. ${title}`;
     } else if (host === "cses.fi") {
         // /problemset/task/1068 -> 1068. Title
         const id = url.pathname.match(/task\/(\d+)/)?.[1];
@@ -112,7 +118,10 @@ module.exports.snippet = (problem, relPath) => {
     const parts = relPath.split("/");
     const file = path.basename(parts.pop(), path.extname(relPath));
     const oj = HEADER_OJ[parts[0]] || parts[0];
-    const header = parts.length > 1 ? `${oj} ${parts.slice(1).join(" ")} - ${file}` : `${oj} ${file}`;
+    // Code Force 比賽資料夾不加 OJ 前綴：Codeforces Round 1139 (Div. 2) - A. Title
+    const header = parts.length > 1
+        ? `${parts[0] === "Code Force" ? "" : oj + " "}${parts.slice(1).join(" ")} - ${file}`
+        : `${oj} ${file}`;
 
     // snippet 語法中 $ } \ 是特殊字元
     body = body.replace(/^\/\* Question : .* \*\//, `/* Question : ${header.replace(/[$}\\]/g, "\\$&")} */`);
