@@ -4,7 +4,9 @@
 // 並讓 .prob 不綁定電腦的使用者路徑（多台電腦共用同一個 repo）：
 //   3. .prob 一律存在 workspace 根目錄，忽略 cph.general.saveLocation
 //   4. 檔名 hash 改用相對於 workspace 的路徑，srcPath 存相對路徑、讀取時換回當前絕對路徑
-// 用法：node .vscode/cph/patch.js   （CPH 更新或 patch.js 修改後重跑一次，然後 Reload Window）
+// 用法：每台電腦第一次執行 node .vscode/cph/patch.js，會 patch CPH 並安裝 .vscode/cph/autopatch。
+//   之後 autopatch 每次開 VS Code（以及 CPH 更新時）都會自動跑 patch()，不用再手動執行。
+//   autopatch/package.json 的 version 改了才需要再跑一次這個指令來重新安裝。
 const fs = require("fs");
 const path = require("path");
 const os = require("os");
@@ -67,30 +69,132 @@ const PATCHES = [
     [SAVE_FROM, SAVE_TO], [GET_FROM, GET_TO], [DOC_FROM, DOC_TO], [CLOSE_FROM, CLOSE_TO],
 ];
 
-const dirs = fs.readdirSync(extRoot).filter((d) => d.startsWith("divyanshuagrawal.competitive-programming-helper-"));
-if (dirs.length === 0) {
-    console.error("找不到 CPH extension");
-    process.exit(1);
+// 可重複執行：已是最新 patch 的不會重寫。回傳 { changed: 有改寫的 extension.js 路徑, failed: 錯誤訊息 }
+function patch() {
+    const res = { changed: [], failed: [] };
+    let obsolete = {};
+    try { obsolete = JSON.parse(fs.readFileSync(path.join(extRoot, ".obsolete"), "utf8")); } catch {}
+    const dirs = fs.existsSync(extRoot)
+        ? fs.readdirSync(extRoot).filter((d) => d.startsWith("divyanshuagrawal.competitive-programming-helper-") && !obsolete[d])
+        : [];
+    if (dirs.length === 0) res.failed.push("找不到 CPH extension");
+
+    for (const d of dirs) {
+        try {
+            const file = path.join(extRoot, d, "dist", "extension.js");
+            const orig = file + ".orig";
+            if (!fs.existsSync(file)) continue;
+            // 一律從原始檔重新 patch，patch.js 更新後重跑即可套用新版
+            let src = fs.readFileSync(fs.existsSync(orig) ? orig : file, "utf8");
+            if (src.includes(MARK)) {
+                res.failed.push(`${d}：原始檔已含 patch 且沒有 .orig 備份`);
+                continue;
+            }
+            if (PATCHES.some(([a]) => src.split(a).length !== 2)) {
+                res.failed.push(`${d}：找不到注入點（CPH 版本變動，需要更新 patch.js）`);
+                continue;
+            }
+            for (const [a, b] of PATCHES) src = src.replace(a, () => b);
+            if (fs.readFileSync(file, "utf8") === src) continue;
+            if (!fs.existsSync(orig)) fs.copyFileSync(file, orig);
+            fs.writeFileSync(file, src);
+            res.changed.push(file);
+        } catch (e) {
+            res.failed.push(`${d}：${e.message}`);
+        }
+    }
+    return res;
+}
+module.exports = { patch };
+
+// ---- 自動 patch 用的本地 extension（.vscode/cph/autopatch），打包成 vsix 後用 code CLI 安裝 ----
+
+const AUTO_DIR = path.join(__dirname, "autopatch");
+
+// 不壓縮的 zip（vsix 就是 zip），避免依賴外部套件
+function zip(entries) {
+    const table = Array.from({ length: 256 }, (_, n) => {
+        let c = n;
+        for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+        return c >>> 0;
+    });
+    const crc32 = (buf) => {
+        let c = 0xffffffff;
+        for (const x of buf) c = table[(c ^ x) & 0xff] ^ (c >>> 8);
+        return (c ^ 0xffffffff) >>> 0;
+    };
+    const parts = [], central = [];
+    let offset = 0;
+    for (const { name, data } of entries) {
+        const n = Buffer.from(name, "utf8"), crc = crc32(data);
+        const local = Buffer.alloc(30);
+        local.writeUInt32LE(0x04034b50, 0);
+        local.writeUInt16LE(20, 4);
+        local.writeUInt16LE(0x0800, 6);
+        local.writeUInt16LE(0x21, 12);
+        local.writeUInt32LE(crc, 14);
+        local.writeUInt32LE(data.length, 18);
+        local.writeUInt32LE(data.length, 22);
+        local.writeUInt16LE(n.length, 26);
+        const cen = Buffer.alloc(46);
+        cen.writeUInt32LE(0x02014b50, 0);
+        cen.writeUInt16LE(20, 4);
+        cen.writeUInt16LE(20, 6);
+        cen.writeUInt16LE(0x0800, 8);
+        cen.writeUInt16LE(0x21, 14);
+        cen.writeUInt32LE(crc, 16);
+        cen.writeUInt32LE(data.length, 20);
+        cen.writeUInt32LE(data.length, 24);
+        cen.writeUInt16LE(n.length, 28);
+        cen.writeUInt32LE(offset, 42);
+        parts.push(local, n, data);
+        central.push(cen, n);
+        offset += 30 + n.length + data.length;
+    }
+    const cd = Buffer.concat(central), end = Buffer.alloc(22);
+    end.writeUInt32LE(0x06054b50, 0);
+    end.writeUInt16LE(entries.length, 8);
+    end.writeUInt16LE(entries.length, 10);
+    end.writeUInt32LE(cd.length, 12);
+    end.writeUInt32LE(offset, 16);
+    return Buffer.concat([...parts, cd, end]);
 }
 
-for (const d of dirs) {
-    const file = path.join(extRoot, d, "dist", "extension.js");
-    const orig = file + ".orig";
-    // 一律從原始檔重新 patch，patch.js 更新後重跑即可套用新版
-    let src = fs.readFileSync(fs.existsSync(orig) ? orig : file, "utf8");
-    if (src.includes(MARK)) {
-        console.error(`[fail] ${d}：原始檔已含 patch 且沒有 .orig 備份`);
-        process.exitCode = 1;
-        continue;
+function buildVsix(pkg) {
+    const xml = (s) => Buffer.from(`<?xml version="1.0" encoding="utf-8"?>\n${s}`);
+    return zip([
+        { name: "[Content_Types].xml", data: xml('<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension=".json" ContentType="application/json"/><Default Extension=".js" ContentType="application/javascript"/><Default Extension=".vsixmanifest" ContentType="text/xml"/></Types>') },
+        { name: "extension.vsixmanifest", data: xml(`<PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011"><Metadata><Identity Language="en-US" Id="${pkg.name}" Version="${pkg.version}" Publisher="${pkg.publisher}"/><DisplayName>${pkg.displayName}</DisplayName><Description xml:space="preserve">${pkg.description}</Description><Categories>Other</Categories><GalleryFlags>Public</GalleryFlags><Properties><Property Id="Microsoft.VisualStudio.Code.Engine" Value="${pkg.engines.vscode}"/></Properties></Metadata><Installation><InstallationTarget Id="Microsoft.VisualStudio.Code"/></Installation><Dependencies/><Assets><Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true"/></Assets></PackageManifest>`) },
+        { name: "extension/package.json", data: fs.readFileSync(path.join(AUTO_DIR, "package.json")) },
+        { name: "extension/extension.js", data: fs.readFileSync(path.join(AUTO_DIR, "extension.js")) },
+    ]);
+}
+
+function installAutopatch() {
+    const pkg = JSON.parse(fs.readFileSync(path.join(AUTO_DIR, "package.json"), "utf8"));
+    const id = `${pkg.publisher}.${pkg.name}`.toLowerCase();
+    let installed = [];
+    try { installed = JSON.parse(fs.readFileSync(path.join(extRoot, "extensions.json"), "utf8")); } catch {}
+    if (installed.some((x) => x.identifier.id.toLowerCase() === id && x.version === pkg.version)) {
+        console.log(`[ok] ${id} ${pkg.version} 已安裝`);
+        return;
     }
-    const missing = PATCHES.filter(([a]) => src.split(a).length !== 2);
-    if (missing.length) {
-        console.error(`[fail] ${d}：找不到注入點（CPH 版本變動，需要更新 patch.js）`);
+    const vsix = path.join(os.tmpdir(), `${id}-${pkg.version}.vsix`);
+    fs.writeFileSync(vsix, buildVsix(pkg));
+    const r = require("child_process").spawnSync(`code --install-extension "${vsix}" --force`, { shell: true, encoding: "utf8" });
+    fs.rmSync(vsix, { force: true });
+    if (r.status === 0) console.log(`[done] 已安裝 ${id} ${pkg.version}，之後 CPH 更新會自動重新 patch`);
+    else {
+        console.error(`[fail] 安裝 ${id} 失敗：${(r.stderr || r.stdout || "").trim()}`);
         process.exitCode = 1;
-        continue;
     }
-    if (!fs.existsSync(orig)) fs.copyFileSync(file, orig);
-    for (const [a, b] of PATCHES) src = src.replace(a, () => b);
-    fs.writeFileSync(file, src);
-    console.log(`[done] ${d} 已 patch，請執行 Developer: Reload Window`);
+}
+
+if (require.main === module) {
+    const r = patch();
+    for (const f of r.changed) console.log(`[done] ${path.basename(path.dirname(path.dirname(f)))} 已 patch`);
+    for (const m of r.failed) console.error(`[fail] ${m}`);
+    if (!r.changed.length && !r.failed.length) console.log("[ok] CPH 已是最新 patch");
+    if (r.failed.length) process.exitCode = 1;
+    installAutopatch();
 }

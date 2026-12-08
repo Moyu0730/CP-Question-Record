@@ -1,0 +1,14 @@
+{
+    "name": "cph-autopatch",
+    "displayName": "CPH Auto Patch",
+    "description": "開啟 VS Code 或 CPH 更新時，自動執行 workspace 的 .vscode/cph/patch.js",
+    "publisher": "moyu0730",
+    "version": "1.0.0",
+    "engines": {
+        "vscode": "^1.52.0"
+    },
+    "activationEvents": [
+        "*"
+    ],
+    "main": "./extension.js"
+}
