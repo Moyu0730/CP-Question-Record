@@ -1,0 +1,146 @@
+% ==================================================================
+%  2026 Code Book style ( XeLaTeX )
+%  Layout : A4, two columns, Consolas, gray line numbers,
+%           green italic comments, bold blue keywords
+%  Every block ( heading + code ) is ONE unbreakable \vbox,
+%  so an algorithm is never split across columns.
+% ==================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{codebook}[2026/12/10 Code Book style]
+
+\RequirePackage[a4paper, top=24pt, bottom=14pt, left=20pt, right=20pt,
+  headheight=10pt, headsep=4pt, columnsep=16pt]{geometry}
+\RequirePackage{fontspec}
+\RequirePackage{unicode-math}
+\RequirePackage{xcolor}
+\RequirePackage{fancyhdr}
+\RequirePackage{amsmath}
+\RequirePackage{array}
+\RequirePackage[hidelinks, bookmarks=true, bookmarksnumbered=true]{hyperref}
+
+% ---------------- fonts ----------------
+\setmainfont{Consolas}[BoldFont = Consolas Bold, ItalicFont = Consolas Italic,
+  BoldItalicFont = Consolas Bold Italic]
+\setmonofont{Consolas}[BoldFont = Consolas Bold, ItalicFont = Consolas Italic,
+  BoldItalicFont = Consolas Bold Italic]
+\setmathfont{Cambria Math}
+\newfontfamily\symfont{Segoe UI Symbol}[ItalicFont = Segoe UI Symbol,
+  BoldFont = Segoe UI Symbol, BoldItalicFont = Segoe UI Symbol]
+\renewcommand\familydefault{\ttdefault}
+\XeTeXgenerateactualtext=1   % copy from the PDF gives '-' ( not U+2010 ), code stays compilable
+
+% ---------------- colors ( same as v9 ) ----------------
+\definecolor{cbnum}{HTML}{808080}    % line numbers
+\definecolor{cbkw}{HTML}{0070C0}     % keywords / types / strings
+\definecolor{cbcm}{HTML}{4EA72E}     % comments
+\definecolor{cbmv}{HTML}{A02B93}     % Makefile variables
+\definecolor{cbmp}{HTML}{156082}     % Makefile pattern
+\definecolor{cbred}{HTML}{FF0000}    % inline code in text
+\definecolor{cbgrid}{HTML}{BFBFBF}   % scratch grid
+
+% ---------------- sizes ----------------
+\newlength\cblead      \setlength\cblead{8pt}      % code line pitch
+\newlength\cbgap       \setlength\cbgap{5pt}       % gap between blocks
+\newcommand\cbsize{\fontsize{7pt}{\cblead}\selectfont}
+\setlength\parindent{0pt}
+\setlength\parskip{0pt}
+\setlength\topskip{0pt}
+\setlength\maxdepth{0pt}
+\setlength\columnseprule{0.4pt}
+\raggedbottom
+\setlength\emergencystretch{2em}
+\AtBeginDocument{\cbsize}
+
+% ---------------- header ----------------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\cbsize\textbf{Yuan Ze University Dijkstonaut}%
+  \ \rule[-1.5pt]{0.5pt}{8.5pt}\ Moyu Shenyuenn Ben}
+\fancyhead[R]{\cbsize\thepage}
+\renewcommand\headrulewidth{0.4pt}
+
+% ---------------- code lines ----------------
+% \cl{01}{code} : numbered line, \cc{code} : wrapped continuation line
+% every line is exactly \cblead tall, so a block of n lines is n * \cblead
+\newcommand\cbstrut{\vrule height0.74\cblead depth0.26\cblead width0pt}
+\newcommand\cbline[1]{\setbox0\hbox{\cbstrut#1}%
+  \ifdim\wd0>\hsize\typeout{CBWIDE \the\wd0\space\detokenize{#1}}\fi\box0}
+\newcommand\cl[2]{\cbline{\textcolor{cbnum}{#1}\ #2}}
+\newcommand\cc[1]{\cbline{\ \ \ #1}}
+\newcommand\K[1]{\textcolor{cbkw}{\textbf{#1}}}           % keyword
+\newcommand\T[1]{\textcolor{cbkw}{#1}}                    % type / string
+\newcommand\C[1]{\textcolor{cbcm}{\itshape #1}}           % comment
+\newcommand\MV[1]{\textcolor{cbmv}{#1}}                   % Makefile $@ $<
+\newcommand\MP[1]{\textcolor{cbmp}{#1}}                   % Makefile %
+\newcommand\MG[1]{\textcolor{cbnum}{#1}}                  % Makefile \
+\newcommand\arw{{\symfont ⮕}}                             % arrow
+\newenvironment{cbcode}{\par\cbsize\offinterlineskip}{\par}
+
+% ---------------- headings ( fixed height ) ----------------
+% \cbhead{level}{number}{title}{key}
+\makeatletter
+\newcommand\cbhead[4]{%
+  \ifcase#1\or
+    \vbox to20pt{\vss\hbox{\fontsize{15pt}{18pt}\selectfont\bfseries
+      \def\@currentlabel{#2}\phantomsection\label{sec:#4}%
+      \pdfbookmark[0]{#2 #3}{bm:#4}#2 #3}\kern4pt}%
+  \or
+    \vbox to15pt{\vss\hbox{\fontsize{12pt}{14pt}\selectfont\bfseries
+      \def\@currentlabel{#2}\phantomsection\label{sec:#4}%
+      \pdfbookmark[1]{#2 #3}{bm:#4}#2 #3}\kern3pt}%
+  \or
+    \vbox to12.5pt{\vss\hbox{\fontsize{10pt}{12pt}\selectfont\bfseries
+      \def\@currentlabel{#2}\phantomsection\label{sec:#4}%
+      \pdfbookmark[2]{#2 #3}{bm:#4}#2 #3}\kern2.5pt}%
+  \fi}
+
+% position marks ( build.py checks that no block is split )
+\newwrite\cbposfile
+\AtBeginDocument{\immediate\openout\cbposfile=\jobname.cbpos}
+\newcommand\cbmark[1]{\pdfsavepos
+  \write\cbposfile{#1 \thepage\space\the\pdflastxpos\space\the\pdflastypos}}
+\makeatother
+
+% one unbreakable block = heading( s ) + body
+\newcommand\cbblock[2]{\par\nointerlineskip
+  \vbox{\hsize\columnwidth\offinterlineskip
+    \cbmark{T #1}#2\cbmark{B #1}\kern0pt}\vskip\cbgap}
+\newcommand\cbbody[1]{\vbox{#1\kern0pt}}
+
+% text block content ( formulas, checklists )
+\newenvironment{cbtext}{\par\cbsize\baselineskip\cblead
+  \lineskiplimit0pt\lineskip2.5pt
+  \abovedisplayskip1pt\belowdisplayskip1pt
+  \abovedisplayshortskip0pt\belowdisplayshortskip1pt}{\par}
+\newcommand\eq[1]{\par\hbox to\hsize{\hss$\displaystyle #1$\hss}\par}
+\newcommand\code[1]{\textcolor{cbred}{#1}}                  % inline code
+\newcommand\li[2][0]{\par\hangindent\dimexpr#1em+2em\relax
+  \hangafter1\hskip#1em-\ #2\par}                          % list item
+\newcommand\stirf[2]{\genfrac{[}{]}{0pt}{}{#1}{#2}}        % Stirling 1st
+\newcommand\stirs[2]{\genfrac{\{}{\}}{0pt}{}{#1}{#2}}      % Stirling 2nd
+
+% ---------------- table of contents ----------------
+\newcommand\tocsize{\fontsize{6.5pt}{7.2pt}\selectfont}
+\setlength\dbltextfloatsep{2pt}                           % TOC to text
+\newcommand\tocl[4]{% level, number, title, key
+  \hbox to\hsize{\vrule height5.4pt depth1.8pt width0pt\hskip\numexpr(#1-1)*6\relax pt%
+    \ifnum#1=1 \textbf{#2 #3}\else #2 #3\fi
+    \ \leaders\hbox to0.5em{\hss.\hss}\hfill\ \pageref{sec:#4}}}
+\newcommand\toccol[1]{\vtop{\hsize\tocw\tocsize\offinterlineskip #1}}
+\newlength\tocw
+
+% ---------------- scratch grid ----------------
+% rows are aligned to the column top, textheight = 86 rows
+\newlength\gridh \newlength\gridw
+\AtBeginDocument{%
+  \setlength\gridh{\dimexpr\textheight/86\relax}%
+  \setlength\gridw{\dimexpr\columnwidth/29\relax}}
+\newcommand\gridrow{\vbox to\gridh{\begingroup\color{cbgrid}%
+  \hrule height0.3pt
+  \hbox to 29\gridw{\vrule width0.3pt height\dimexpr\gridh-0.6pt\relax
+    \leaders\hbox to\gridw{\hfil\vrule width0.3pt
+      height\dimexpr\gridh-0.6pt\relax}\hfill}%
+  \vss\hrule height0.3pt\endgroup}}
+\newcommand\cbgridrest{\par\leaders\gridrow\vfill\newpage}
+\newcommand\cbgridcol{\null\par\nointerlineskip
+  \leaders\gridrow\vfill\newpage}

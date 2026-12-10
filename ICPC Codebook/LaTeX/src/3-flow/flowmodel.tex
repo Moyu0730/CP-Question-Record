@@ -1,0 +1,11 @@
+\li{Max flow = min cut, after Dinic the S side of the cut is \code{level[u] != -1} ( reachable in the residual graph )}
+\li{Bipartite ( Konig ) : min vertex cover = max matching, max independent set = $V$ - max matching}
+\li{Hall : left side fully matched iff $|N(S)| \ge |S|$ for every left subset $S$}
+\li{DAG min path cover ( disjoint ) : split $u$ into $u_{out}, u_{in}$, edge $u_{out} \to v_{in}$, answer $n$ - matching ; paths may share nodes : transitive closure first}
+\li{Dilworth : min chain cover = max antichain ( = DAG path cover on the closure )}
+\li{Max weight closure ( pick $v$ needs $u$ ) : $s \to v$ ( $w>0$ ), $v \to t$ ( $-w$ if $w<0$ ), $v \to u$ ( $\infty$ ), answer $\sum w^+$ - min cut}
+\li{Vertex capacity $c$ : split $v \to v'$ with capacity $c$}
+\li{Lower bound $[l, c]$ on $u \to v$ : capacity $c - l$, $\mathit{ex}[v] \mathrel{+}= l$, $\mathit{ex}[u] \mathrel{-}= l$ ; $S' \to v$ ( $\mathit{ex}>0$ ), $v \to T'$ ( $\mathit{ex}<0$ ) ; add $t \to s$ ( $\infty$ ) for an $s$-$t$ flow ; feasible iff $S'$ saturated, max flow : then run $s \to t$ again}
+\li{Min cost flow with $k$ units : source edge capacity $k$, @{mcmf}}
+\li{Undirected edge : two directed edges with the same capacity}
+\li{Many sources / sinks : super source $S$ and super sink $T$ with $\infty$ edges}

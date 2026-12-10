@@ -1,0 +1,5 @@
+For a prime $p$, write $n, m$ in base $p$ ( digits $n_i, m_i$ ) :
+\eq{\binom{n}{m} \equiv \prod_i \binom{n_i}{m_i} \equiv \binom{n \bmod p}{m \bmod p}\binom{\lfloor n/p \rfloor}{\lfloor m/p \rfloor} \pmod{p}}
+Use : $p$ small ( $\le 10^6$ ), factorials below $p$ from @{comb},
+recurse on $\lfloor n/p \rfloor$ ; a digit with $m_i > n_i$ gives 0
+\par Wilson : $p$ is prime $\iff (p-1)! \equiv -1 \pmod{p}$

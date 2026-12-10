@@ -1,0 +1,9 @@
+If $\gcd(a, m) = 1$ then $a^{\varphi(m)} \equiv 1 \pmod{m}$
+\par Extended Euler's Theorem ( any $a$, $m$ ) :
+\eq{a^b \equiv \begin{cases}
+  a^{b \bmod \varphi(m)} & \gcd(a, m) = 1 \\
+  a^b & \gcd(a, m) \neq 1,\ b < \varphi(m) \\
+  a^{(b \bmod \varphi(m)) + \varphi(m)} & \gcd(a, m) \neq 1,\ b \ge \varphi(m)
+\end{cases} \pmod{m}}
+Use : huge exponent $a^{b^c} \bmod m$, reduce the exponent
+mod $\varphi(m)$ ( keep $+\varphi(m)$ when $b \ge \varphi(m)$ )
