@@ -5,7 +5,7 @@ const crypto = require('crypto');
 
 // Competitive Companion judge name -> folder in this repo
 const JUDGE_FOLDERS = {
-    'Codeforces': 'Code Force',
+    'Codeforces': 'Codeforces',
     'AtCoder': 'AtCoder',
     'CSES': 'CSES',
     'Luogu': 'Luogu',
@@ -46,9 +46,9 @@ function locate(p) {
         const ps = url.pathname.match(/\/problemset\/problem\/(\d+)\/(\w+)/);
         if (ps) {
             const file = `${ps[1]}${ps[2]}. ${name.replace(/^\w+\.\s*/, '')}`;
-            return { dir: ['Code Force'], file, header: `Codeforces ${file}` };
+            return { dir: ['Codeforces'], file, header: `Codeforces ${file}` };
         }
-        return { dir: ['Code Force', contest], file: name, header: `${contest} - ${name}` };
+        return { dir: ['Codeforces', contest], file: name, header: `${contest} - ${name}` };
     }
 
     if (url.hostname === 'cses.fi') {

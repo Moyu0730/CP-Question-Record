@@ -6,8 +6,8 @@
 // hostname -> OJ 資料夾
 const OJ = {
     "atcoder.jp": "AtCoder",
-    "codeforces.com": "Code Force",
-    "mirror.codeforces.com": "Code Force",
+    "codeforces.com": "Codeforces",
+    "mirror.codeforces.com": "Codeforces",
     "cses.fi": "CSES",
     "open.kattis.com": "Kattis",
     "www.luogu.com.cn": "Luogu",
@@ -59,7 +59,7 @@ module.exports = (problem, ext) => {
         else dir.push(group.replace(/^AtCoder - /, "") || contest);
         const { index, title } = splitIndex(name);
         file = index ? `${index.toUpperCase()}. ${title}` : title;
-    } else if (oj === "Code Force") {
+    } else if (oj === "Codeforces") {
         // /contest/2294/problem/A, /gym/100001/problem/A -> Codeforces Round 1139 (Div. 2)/A. Title
         // /problemset/problem/1333/C                    -> 1333C. Title
         const { title } = splitIndex(name);
@@ -99,7 +99,7 @@ const snippetFile = (relPath) =>
 
 // 檔頭 "/* Question : OJ Number */" 的 OJ 名稱
 const HEADER_OJ = {
-    "Code Force": "CF",
+    "Codeforces": "CF",
 };
 
 // 回傳要插入的 snippet 字串；回傳 null 則不插入
@@ -118,9 +118,9 @@ module.exports.snippet = (problem, relPath) => {
     const parts = relPath.split("/");
     const file = path.basename(parts.pop(), path.extname(relPath));
     const oj = HEADER_OJ[parts[0]] || parts[0];
-    // Code Force 比賽資料夾不加 OJ 前綴：Codeforces Round 1139 (Div. 2) - A. Title
+    // Codeforces 比賽資料夾不加 OJ 前綴：Codeforces Round 1139 (Div. 2) - A. Title
     const header = parts.length > 1
-        ? `${parts[0] === "Code Force" ? "" : oj + " "}${parts.slice(1).join(" ")} - ${file}`
+        ? `${parts[0] === "Codeforces" ? "" : oj + " "}${parts.slice(1).join(" ")} - ${file}`
         : `${oj} ${file}`;
 
     // snippet 語法中 $ } \ 是特殊字元
