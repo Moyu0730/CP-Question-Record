@@ -2,7 +2,7 @@
 //   1. 用 .vscode/cph/route.js 決定存檔路徑（自動建資料夾）
 //   2. 新檔自動帶入 route.js 指定的 snippet
 // 並讓 .prob 不綁定電腦的使用者路徑（多台電腦共用同一個 repo）：
-//   3. .prob 一律存在 workspace 根目錄，忽略 cph.general.saveLocation
+//   3. .prob 一律存在 workspace 根目錄的 .cph/，忽略 cph.general.saveLocation
 //   4. 檔名 hash 改用相對於 workspace 的路徑，srcPath 存相對路徑、讀取時換回當前絕對路徑
 // 用法：每台電腦第一次執行 node .vscode/cph/patch.js，會 patch CPH 並安裝 .vscode/cph/autopatch。
 //   之後 autopatch 每次開 VS Code（以及 CPH 更新時）都會自動跑 patch()，不用再手動執行。
@@ -39,9 +39,9 @@ const sn=R&&R.snippet&&R.snippet(Object.assign({},e,{name:__cphRaw}),d.default.r
 sn&&(await b.insertSnippet(new l.SnippetString(sn)),await m.save())
 }catch(x){globalThis.logger.error("cph-snippet",x)}` .replace(/\n/g, "") + SNIP_FROM;
 
-// saveLocation 一律回傳 workspace 根目錄（設定值是絕對路徑，換電腦就失效）
+// saveLocation 一律回傳 workspace 根目錄下的 .cph（設定值是絕對路徑，換電腦就失效）
 const PREF_FROM = 't.getSaveLocationPref=()=>{const e=g("general.saveLocation");';
-const PREF_TO = MARK + 't.getSaveLocationPref=()=>{const __w=d.workspace.workspaceFolders;if(__w&&__w.length)return __w[0].uri.fsPath;const e=g("general.saveLocation");';
+const PREF_TO = MARK + 't.getSaveLocationPref=()=>{const __w=d.workspace.workspaceFolders;if(__w&&__w.length){const __p=require("path").join(__w[0].uri.fsPath,".cph");require("fs").mkdirSync(__p,{recursive:!0});return __p}const e=g("general.saveLocation");';
 
 // 相對於 workspace 的路徑（統一用 /）；不在 workspace 內就維持絕對路徑
 const REL_FROM = 's=r(n(6113));t.getProbSaveLocation=e=>{';

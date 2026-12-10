@@ -104,7 +104,7 @@
     "cph.general.defaultLanguage": "cpp",
     "cph.general.includeProblemIndex": true,
     "cph.language.cpp.Args": "-std=c++17 -Wall -Wextra -Wpedantic -Wshadow -Wfatal-errors -D_GLIBCXX_DEBUG -D_GLIBCXX_SANITIZE_VECTOR -g -O2",
-    "cph.general.saveLocation": "c:\\Users\\User\\Desktop\\Program Related\\Competitive Programming Code\\4. Question Record",
+    "cph.general.saveLocation": "c:\\Users\\User\\Desktop\\Program Related\\Competitive Programming Code\\4. Question Record\\.cph",
     "files.exclude": {
         "**/*.prob": true
     },
