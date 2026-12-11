@@ -1,0 +1,12 @@
+\li{Monotonic queue: $dp_i = \min_{i-k \le j < i} (dp_j + c_j) + a_i$, $O(n)$}
+\li{Convex hull trick: $dp_i = \min_j (m_j x_i + b_j)$}
+\li[1]{slopes sorted: deque $O(n)$, else @{linecont} / @{lichao} $O(n \log n)$}
+\li{Divide \& conquer: $dp_{i,j} = \min_{k < j} (dp_{i-1,k} + C(k, j))$}
+\li[1]{$opt_{i,j} \le opt_{i,j+1}$, solve mid then both halves, $O(kn \log n)$}
+\li{Knuth: $dp_{l,r} = \min_{l \le k < r} (dp_{l,k} + dp_{k+1,r}) + C(l, r)$}
+\li[1]{$C$ satisfies the quadrangle inequality and is monotone:}
+\li[1]{$opt_{l,r-1} \le opt_{l,r} \le opt_{l+1,r}$, $O(n^2)$}
+\li{Exactly $k$ parts with a concave answer: @{aliens}}
+\li{SOS (sum over subsets), $O(n 2^n)$:}
+\li[1]{\code{for b: for mask: if( mask >> b \& 1 ) f[mask] += f[mask \^{} 1 << b]}}
+\li{Bitmask over a row (broken profile): state = the frontier bits}

@@ -1,7 +1,6 @@
-\eq{\text{Shoelace : } A = \frac{1}{2}\left|\sum_{i=0}^{n-1} (x_i y_{i+1} - x_{i+1} y_i)\right| \quad ( p_n = p_0 )}
-\eq{\text{Pick : } A = I + \frac{B}{2} - 1}
-Use : $I$ inside, $B$ on the border lattice points of a lattice polygon,
-edge $(dx, dy)$ holds $\gcd(|dx|, |dy|)$ border points ( one end ) ;
-keep $2A$ as an integer, $I = (2A - B + 2) / 2$
-\par Centroid : $G = \frac{1}{6A}\sum (p_i + p_{i+1})(p_i \times p_{i+1})$ ( signed $A$ )
-\par Circle through 3 points / triangle : $R = \frac{abc}{4A}$, $r = \frac{2A}{a+b+c}$
+\eq{\text{Shoelace: } A = \frac{1}{2}\left|\sum_{i=0}^{n-1} (x_i y_{i+1} - x_{i+1} y_i)\right| \quad (p_n = p_0)}
+\eq{\text{Pick: } A = I + \frac{B}{2} - 1}
+\eq{B = \sum_i \gcd(|dx_i|, |dy_i|), \quad I = \frac{2A - B + 2}{2}}
+{\cbuse $I$ / $B$: lattice points inside / on the border ; keep $2A$ as an integer}
+\par Centroid: $G = \frac{1}{6A}\sum (p_i + p_{i+1})(p_i \times p_{i+1})$ (signed $A$)
+\par Inradius of a triangle: $r = \frac{2A}{a+b+c}$

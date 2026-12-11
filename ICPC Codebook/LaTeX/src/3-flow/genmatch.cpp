@@ -1,20 +1,20 @@
 // Time Complexity $O(V^3)$
-// Usage : BLOSSOM bl; bl.init(n); bl.add_edge(u, v);
-//         int m = bl.run(); ( 1-based, undirected )
+// Usage: BLOSSOM bl; bl.init(n); bl.add_edge(u, v);
+//         int m = bl.run(); (1-based, undirected)
 // Maximum matching in a GENERAL graph, match[v] is the
-//   partner of v ( 0 = unmatched )
-// Edmonds : BFS for an augmenting path from each free
-//   root, an odd cycle ( blossom ) is shrunk into its
+//   partner of v (0 = unmatched)
+// Edmonds: BFS for an augmenting path from each free
+//   root, an odd cycle (blossom) is shrunk into its
 //   base node, base[] keeps the current super node
-// Bipartite graph : @{bimatch} is faster
-// Max weight general matching is much harder ( skip )
+// Bipartite graph: @{bimatch} is faster
+// Max weight general matching is much harder (skip)
 struct BLOSSOM {
   int n;
-  vector<vector<int>> g;
+  vector<vector<int>> edge;
   vector<int> match, p, base, q;
   vector<bool> used, blossom;
-  void init( int _n ){ n = _n, g.as(n + 1, {}); }
-  void add_edge( int u, int v ){ g[u].pb(v), g[v].pb(u); }
+  void init( int _n ){ n = _n, edge.as(n + 1, {}); }
+  void add_edge( int u, int v ){ edge[u].pb(v), edge[v].pb(u); }
   int lca( int a, int b ){
     vector<bool> vis(n + 1, false);
     while( true ){
@@ -26,14 +26,12 @@ struct BLOSSOM {
       b = base[b];
       if( vis[b] ) return b;
       b = p[match[b]];
-    }
-  }
+    } }
   void mark( int v, int b, int ch ){
     while( base[v] != b ){
       blossom[base[v]] = blossom[base[match[v]]] = true;
       p[v] = ch, ch = match[v], v = p[match[v]];
-    }
-  }
+    } }
   int find_path( int root ){
     used.as(n + 1, false), p.as(n + 1, 0);
     for( int i = 1 ; i <= n ; ++i ) base[i] = i;
@@ -41,7 +39,7 @@ struct BLOSSOM {
     q = {root};
     for( int qh = 0 ; qh < (int)q.sz ; ++qh ){
       int v = q[qh];
-      for( int to : g[v] ){
+      for( int to : edge[v] ){
         if( base[v] == base[to] ) continue;
         if( match[v] == to ) continue;
         if( to == root || ( match[to] && p[match[to]] ) ){
@@ -57,9 +55,7 @@ struct BLOSSOM {
           p[to] = v;
           if( !match[to] ) return to;
           used[match[to]] = true, q.pb(match[to]);
-        }
-      }
-    }
+        } } }
     return 0;
   }
   int run(){
@@ -68,12 +64,10 @@ struct BLOSSOM {
     for( int i = 1 ; i <= n ; ++i ){
       if( match[i] ) continue;
       int v = find_path(i);
-      if( v ) res++;
+      if( v ) ++res;
       while( v ){
         int pv = p[v], nv = match[pv];
         match[v] = pv, match[pv] = v, v = nv;
-      }
-    }
+      } }
     return res;
-  }
-};
+  } };

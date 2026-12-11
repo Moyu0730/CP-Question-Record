@@ -1,14 +1,14 @@
 // Time Complexity $O(N^2 M)$
-// Usage : vector<double> x; int r = gauss(a, x);
-//   a : n rows of m + 1 numbers ( augmented [A | b] )
+// Usage: vector<double> x; int r = gauss(a, x);
+//   a: n rows of m + 1 numbers (augmented [A | b])
 //   returns 0 no solution, 1 unique, 2 infinitely many
-//   ( x is then one solution, free variables are 0 )
-// Gauss-Jordan with partial pivoting ( largest |a| )
-// wh[c] : row of the pivot of column c, -1 = free
+//   (x is then one solution, free variables are 0)
+// Gauss-Jordan with partial pivoting (largest |a|)
+// wh[c]: row of the pivot of column c, -1 = free
 // Rank = number of pivots, det = product of pivots
-//   times -1 per row swap ( square A, no b column )
-// Mod p : divide by multiplying the inverse, pivot is
-//   any non-zero ; XOR system : bitset rows, ^= rows
+//   times -1 per row swap (square A, no b column)
+// Mod p: divide by multiplying the inverse, pivot is
+//   any non-zero ; XOR system: bitset rows, ^= rows
 int gauss( vector<vector<double>> a, vector<double> &x ){
   const double EPS = 1e-9;
   int n = a.sz, m = (int)a[0].sz - 1;
@@ -26,8 +26,7 @@ int gauss( vector<vector<double>> a, vector<double> &x ){
       double k = a[i][c] / a[r][c];
       for( int j = c ; j <= m ; ++j ){
         a[i][j] -= a[r][j] * k;
-      }
-    }
+      } }
     ++r;
   }
   x.as(m, 0);

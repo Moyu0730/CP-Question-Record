@@ -1,0 +1,10 @@
+\li{Layered graph: state $(v, j)$, e.g. $j$ free edges used, $n(k+1)$ nodes}
+\li{Count shortest paths: $cnt_v \mathrel{+}= cnt_u$ when $dis_u + w = dis_v$}
+\li[1]{in Dijkstra pop order (non-negative $w$)}
+\li{Johnson (all pairs, negative $w$): $h$ = Bellman-Ford from a new}
+\li[1]{source with 0-edges, $w' = w + h_u - h_v \ge 0$, then $n$ Dijkstra}
+\li{Min bottleneck path (min of the max edge): the path on the MST}
+\li{Shortest cycle: Floyd, $\min(dis_{ij} + w_{ji})$ over $i, j < k$ before round $k$}
+\li{Functional graph (out-degree 1): peel in-degree 0 nodes (@{topo}),}
+\li[1]{what is left are the cycles}
+\li{Weights 0 / 1: @{bfs01}, all equal: plain BFS}

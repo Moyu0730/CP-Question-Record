@@ -1,16 +1,16 @@
 // Time Complexity $O(F \cdot VE)$ worst, fast in practice
-// Usage : MCMF mf; mf.init(n, s, t);
-//         mf.add_edge(u, v, cap, cost); ( nodes 0..n )
+// Usage: MCMF mf; mf.init(n, s, t);
+//         mf.add_edge(u, v, cap, cost); (nodes 0..n)
 //         auto [flow, cost] = mf.run();
-// Min cost among all MAX flows ( flow first, then cost )
-// Each round : SPFA shortest path by cost in the
+// Min cost among all MAX flows (flow first, then cost)
+// Each round: SPFA shortest path by cost in the
 //   residual graph, push the bottleneck along it
 // Negative costs are fine, negative cycles are NOT
-// Max cost : negate every cost, answer = -cost
-// Flow exactly k : new source s' with s' ⮕ s ( cap k )
-// Min cost with any flow : stop when dis[t] >= 0
-// Assignment : s ⮕ L ( cap 1, cost 0 ), L ⮕ R ( 1, c ),
-//   R ⮕ t ( 1, 0 )
+// Max cost: negate every cost, answer = -cost
+// Flow exactly k: new source s' with s' ⮕ s (cap k)
+// Min cost with any flow: stop when dis[t] >= 0
+// Assignment: s ⮕ L (cap 1, cost 0), L ⮕ R (1, c),
+//   R ⮕ t (1, 0)
 struct MCMF {
   struct EDGE { int v, cap, cost, rev; };
   int n, s, t;
@@ -39,9 +39,7 @@ struct MCMF {
           dis[e.v] = dis[u] + e.cost;
           pv[e.v] = u, pe[e.v] = k;
           if( !inq[e.v] ) inq[e.v] = true, q.push(e.v);
-        }
-      }
-    }
+        } } }
     return dis[t] != LLINF;
   }
   pii run(){
@@ -58,5 +56,4 @@ struct MCMF {
       flow += f, cost += f * dis[t];
     }
     return {flow, cost};
-  }
-};
+  } };

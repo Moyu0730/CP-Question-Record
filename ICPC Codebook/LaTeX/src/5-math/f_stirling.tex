@@ -1,7 +1,8 @@
-1st kind : permutations of $n$ with $k$ cycles
+1st kind: permutations of $n$ with $k$ cycles
 \eq{\stirf{n}{k} = \stirf{n-1}{k-1} + (n-1)\stirf{n-1}{k}, \quad \sum_k \stirf{n}{k} x^k = x(x+1)\cdots(x+n-1)}
-2nd kind : partitions of $n$ items into $k$ non-empty sets
+2nd kind: partitions of $n$ items into $k$ non-empty sets
 \eq{\stirs{n}{k} = \stirs{n-1}{k-1} + k\stirs{n-1}{k} = \frac{1}{k!}\sum_{i=0}^{k} (-1)^i \binom{k}{i} (k-i)^n}
-Bell : $B_n = \sum_k \stirs{n}{k}$, $B_{n+1} = \sum_k \binom{n}{k} B_k$ : 1, 1, 2, 5, 15, 52, 203, 877
-\par Derangement : $D_n = (n-1)(D_{n-1} + D_{n-2})$, $D_0 = 1$, $D_1 = 0$, $D_n = \mathrm{round}(n!/e)$
-\par Use : onto maps $[n] \to [k]$ = $k!\stirs{n}{k}$ ; $\stirf{n}{k}$ table $O(n^2)$ with @{modstruct}
+Bell: $B_n = \sum_k \stirs{n}{k}$, $B_{n+1} = \sum_k \binom{n}{k} B_k$: 1, 1, 2, 5, 15, 52, 203, 877
+\par Derangement: $D_n = (n-1)(D_{n-1} + D_{n-2})$, $D_0 = 1$, $D_1 = 0$, $D_n = \mathrm{round}(n!/e)$
+\eq{\#\{\text{onto maps } [n] \to [k]\} = k!\stirs{n}{k}}
+{\cbuse both tables in $O(n^2)$ with @{modstruct}}

@@ -1,15 +1,15 @@
 // Time Complexity $O(N^3)$
-// Usage : KM km; km.init(n); km.add_edge(i, j, w);
-//         int best = km.run(); ( 1-based, n x n )
+// Usage: KM km; km.init(n); km.add_edge(i, j, w);
+//         int best = km.run(); (1-based, n x n)
 // Max weight PERFECT matching of a complete bipartite
 //   graph, unset pairs have weight 0
-// km.p[j] : the row matched to column j
-// Hungarian with potentials u ( rows ), v ( columns ),
+// km.p[j]: the row matched to column j
+// Hungarian with potentials u (rows), v (columns),
 //   one row is added per round by a Dijkstra-like scan
-// Min cost : add_edge(i, j, -cost), answer = -run()
-// Forbidden pair : weight -1e12 ( check the answer )
-// n rows < m columns : pad rows to m with weight 0
-// Not perfect ( max weight any matching ) : weights
+// Min cost: add_edge(i, j, -cost), answer = -run()
+// Forbidden pair: weight -1e12 (check the answer)
+// n rows < m columns: pad rows to m with weight 0
+// Not perfect (max weight any matching): weights
 //   max(w, 0), zero pairs mean "unmatched"
 struct KM {
   int n;
@@ -47,6 +47,5 @@ struct KM {
         p[j0] = p[j1], j0 = j1;
       }while( j0 );
     }
-    return v[0]; // = -( min cost ) = max weight
-  }
-};
+    return v[0]; // = -(min cost) = max weight
+  } };

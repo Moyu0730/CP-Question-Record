@@ -54,6 +54,7 @@ signed main(){
       int c = rnd(1, n), d = rnd(1, n);
       assert(( dsu.query(c) == dsu.query(d) ) == ( lab[c] == lab[d] ));
       assert(dsu.SZ(c) == count(lab.begin() + 1, lab.end(), lab[c]));
+      assert(dsu.sz == (int)set<int>(lab.begin() + 1, lab.end()).sz);
     }
   }
   // custom hash

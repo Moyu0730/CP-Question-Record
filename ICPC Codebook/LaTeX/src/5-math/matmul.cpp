@@ -1,8 +1,8 @@
 // Time Complexity $O(PQR)$, Mod = 1e9 + 7 const
-// Usage : auto c = mat(a, b); // a * b
-// x : p * q, y : q * r, result : p * r
+// Usage: auto c = mat(a, b); // a * b
+// x: p * q, y: q * r, result: p * r
 // i - k - j loop order is cache friendly
-// Other semirings : replace + and * ( e.g. min, + )
+// Other semirings: replace + and * (e.g. min, +)
 template<tpn T>
 vector<vector<T>> mat( const vector<vector<T>> &x,
                        const vector<vector<T>> &y ){
@@ -13,8 +13,6 @@ vector<vector<T>> mat( const vector<vector<T>> &x,
       for( int j = 0 ; j < r ; ++j ){
         res[i][j] += x[i][k] * y[k][j] % Mod;
         res[i][j] %= Mod;
-      }
-    }
-  }
+      } } }
   return res;
 }

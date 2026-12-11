@@ -1,16 +1,16 @@
 // Time Complexity $O(\log N)$ amortized per operation
-// Usage : LCT lct; lct.init(n); lct.set_val(u, x);
+// Usage: LCT lct; lct.init(n); lct.set_val(u, x);
 //   lct.link(u, v); lct.cut(u, v); lct.connected(u, v);
-//   int s = lct.path_sum(u, v); ( 1-based nodes )
-// A forest that changes : link / cut edges online,
+//   int s = lct.path_sum(u, v); (1-based nodes)
+// A forest that changes: link / cut edges online,
 //   query aggregates on the path u - v
 // Each preferred path is a splay tree ordered by depth,
 //   fa[] of a splay root points to the path's parent
-// access(x) : make root ⮕ x one preferred path
-// make_root(x) : access, then reverse ( x is shallowest )
-// link(u, v) : u, v must be in different trees
-// cut(u, v)  : does nothing if u - v is not an edge
-// Max / xor on path : change sum and pull()
+// access(x): make root ⮕ x one preferred path
+// make_root(x): access, then reverse (x is shallowest)
+// link(u, v): u, v must be in different trees
+// cut(u, v): does nothing if u - v is not an edge
+// Max / xor on path: change sum and pull()
 // Subtree sums need extra "virtual children" sums
 struct LCT {
   vector<array<int, 2>> ch;
@@ -53,16 +53,14 @@ struct LCT {
       int y = fa[x], z = fa[y];
       if( !is_root(y) ){
         int a = ch[y][1] == x, b = ch[z][1] == y;
-        rotate(a == b ? y : x); // zig-zig : y first
+        rotate(a == b ? y : x); // zig-zig: y first
       }
       rotate(x);
-    }
-  }
+    } }
   void access( int x ){
     for( int last = 0 ; x ; last = x, x = fa[x] ){
       splay(x), ch[x][1] = last, pull(x);
-    }
-  }
+    } }
   void make_root( int x ){ access(x), splay(x), flip(x); }
   int find_root( int x ){
     access(x), splay(x);
@@ -78,13 +76,11 @@ struct LCT {
     make_root(u), access(v), splay(v);
     if( ch[v][0] == u && !ch[u][1] ){
       ch[v][0] = fa[u] = 0, pull(v);
-    }
-  }
+    } }
   int path_sum( int u, int v ){
     make_root(u), access(v), splay(v);
     return sum[v];
   }
   void set_val( int x, int w ){
     splay(x), val[x] = w, pull(x);
-  }
-};
+  } };

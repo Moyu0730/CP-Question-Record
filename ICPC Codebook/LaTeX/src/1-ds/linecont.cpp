@@ -1,11 +1,11 @@
 // Time Complexity $O(\log N)$ amortized per add / query
-// Usage : LINECONT lc; lc.add(k, m); int y = lc.query(x);
+// Usage: LINECONT lc; lc.add(k, m); int y = lc.query(x);
 // Max of lines y = k * x + m, any order of k and x
-// Min : add(-k, -m), answer = -query(x)
-// Convex Hull Trick : dp[i] = max_j ( k_j * x_i + m_j )
-// p : the last x where this line is the best
+// Min: add(-k, -m), answer = -query(x)
+// Convex Hull Trick: dp[i] = max_j (k_j * x_i + m_j)
+// p: the last x where this line is the best
 // query() on an empty container is UB
-// Doubles : inf = 1 / .0, div(a, b) = a / b
+// Doubles: INF = 1 / .0, div(a, b) = a / b
 struct CLINE {
   mutable int k, m, p;
   bool operator<( const CLINE &o ) const {
@@ -14,13 +14,13 @@ struct CLINE {
   bool operator<( int x ) const { return p < x; }
 };
 struct LINECONT : multiset<CLINE, less<>> {
-  static const int inf = LLINF;
+  static const int INF = LLINF;
   int div( int a, int b ){ // floor division
     return a / b - ( ( a ^ b ) < 0 && a % b );
   }
   bool isect( iterator x, iterator y ){
-    if( y == end() ){ x->p = inf; return false; }
-    if( x->k == y->k ) x->p = x->m > y->m ? inf : -inf;
+    if( y == end() ){ x->p = INF; return false; }
+    if( x->k == y->k ) x->p = x->m > y->m ? INF : -INF;
     else x->p = div(y->m - x->m, x->k - y->k);
     return x->p >= y->p;
   }
@@ -32,10 +32,8 @@ struct LINECONT : multiset<CLINE, less<>> {
     }
     while( ( y = x ) != begin() && ( --x )->p >= y->p ){
       isect(x, erase(y));
-    }
-  }
+    } }
   int query( int x ){
     auto l = *lower_bound(x);
     return l.k * x + l.m;
-  }
-};
+  } };

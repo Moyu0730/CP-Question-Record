@@ -54,7 +54,7 @@ signed main(){
       while( x != y ){ if( dep[x] < dep[y] ) swap(x, y); x = par[x]; }
       assert(lca.query(a, b) == x);
       bool anc = ( x == a );   // b in subtree of a
-      assert(anc == ( ft.pos[a] <= ft.pos[b] && ft.pos[b] <= ft.pos[a] + ft.size[a] - 1 ));
+      assert(anc == ( ft.pos[a] <= ft.pos[b] && ft.pos[b] <= ft.pos[a] + ft.siz[a] - 1 ));
     }
   }
   // kruskal vs prim O(n^2)

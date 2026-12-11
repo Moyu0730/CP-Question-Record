@@ -1,6 +1,23 @@
-\li{Kirchhoff : spanning trees = $\det$ of $L = D - A$ with row and column $i$ removed ( any $i$, Gauss mod $p$ @{gauss} ) ; out-trees rooted at $r$ : $L = D_{in} - A$, remove $r$}
-\li{Cayley : $n^{n-2}$ labeled trees ; $k$ parts of sizes $s_i$ joined into a tree : $n^{k-2}\prod s_i$}
-\li{Prufer : remove the smallest leaf, write its neighbour, $n-2$ times ; $v$ appears $\deg v - 1$ times \arw{} trees with degrees $d_i$ : $\frac{(n-2)!}{\prod (d_i - 1)!}$}
-\li{Erdos-Gallai : $d_1 \ge \cdots \ge d_n$ is a simple graph iff $\sum d_i$ is even and $\sum_{i \le k} d_i \le k(k-1) + \sum_{i > k} \min(d_i, k)$ for every $k$}
-\li{Euler : planar $V - E + F = 1 + C$ ( $C$ components, outer face counted ) ; simple planar $E \le 3V - 6$}
-\li{Bipartite iff no odd cycle ( 2-coloring BFS ) ; max independent set = $V$ - min vertex cover, = max clique of the complement ( @{maxclique} )}
+\li{Kirchhoff (count spanning trees):}
+\li[1]{undirected: $\det$ of $L = D - A$ without row $i$ and column $i$}
+\li[1]{out-trees rooted at $r$: $L = D_{in} - A$, remove row and column $r$}
+\li[1]{determinant mod $p$: @{det}}
+\li{Cayley:}
+\li[1]{labeled trees on $n$ nodes: $n^{n-2}$}
+\li[1]{$k$ parts of sizes $s_i$ joined into one tree: $n^{k-2}\prod s_i$}
+\li{Prufer code:}
+\li[1]{remove the smallest leaf and write its neighbour, $n-2$ times}
+\li[1]{node $v$ appears $\deg v - 1$ times}
+\li[1]{trees with degrees $d_i$: $\frac{(n-2)!}{\prod (d_i - 1)!}$}
+\li{Erdos-Gallai: $d_1 \ge \cdots \ge d_n$ is graphic iff $\sum d_i$ is even}
+\li[1]{and for every $k$:}
+\eq{\sum_{i \le k} d_i \le k(k-1) + \sum_{i > k} \min(d_i, k)}
+\li{Euler (planar):}
+\li[1]{$V - E + F = 1 + C$ ($C$ components, outer face counted)}
+\li[1]{simple planar graph: $E \le 3V - 6$}
+\li{Bipartite iff no odd cycle (2-coloring with BFS)}
+\li{Max independent set = $V$ - min vertex cover}
+\li[1]{= max clique of the complement}
+\li{Difference constraints $x_v - x_u \le w$: edge $u \to v$ weight $w$}
+\li[1]{add a source with 0-edges to all, Bellman-Ford (@{bellman})}
+\li[1]{negative cycle = no solution, else $x_i = dis_i$ (max with $x_i \le 0$)}

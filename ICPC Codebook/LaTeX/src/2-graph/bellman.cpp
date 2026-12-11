@@ -1,5 +1,5 @@
 // Time Complexity $O(VE)$
-// Usage : BELLMAN bf; bf.init(n); bf.run(root);
+// Usage: BELLMAN bf; bf.init(n); bf.run(root);
 // run() returns false if a negative cycle is reachable
 // Works with negative weights
 // Each round relaxes every edge, at most n - 1
@@ -13,7 +13,7 @@ struct BELLMAN {
   struct EDGE { int u, v, w; };
   int n, dis[MAXN];
   vector<EDGE> edge;
-  void init( int _n ){ n = _n; edge.cr; }
+  void init( int _n ){ n = _n, edge.cr; }
   void add_edge( int u, int v, int w ){
     edge.pb({u, v, w});
   }
@@ -27,11 +27,9 @@ struct BELLMAN {
         if( dis[u] + w < dis[v] ){
           dis[v] = dis[u] + w;
           flag = true;
-        }
-      }
+        } }
       if( !flag ) return true;
       if( i == n ) return false;
     }
     return true;
-  }
-};
+  } };

@@ -1,13 +1,13 @@
 // Time Complexity $O(N+M)$
 // Must be used with @{scc} Tarjan SCC
-// Usage : TWOSAT ts; ts.init(n); ts.either(a, 1, b, 0);
+// Usage: TWOSAT ts; ts.init(n); ts.either(a, 1, b, 0);
 //         bool ok = ts.run(); then ts.val[1..n]
-// Node i : x_i is true, node i + n : x_i is false
-// either(a, va, b, vb) : ( x_a == va ) OR ( x_b == vb )
+// Node i: x_i is true, node i + n: x_i is false
+// either(a, va, b, vb): (x_a == va) OR (x_b == vb)
 //   adds !A ⮕ B and !B ⮕ A
-// Force x_a = va : either(a, va, a, va)
-// Implication x_a ⮕ x_b : either(a, 0, b, 1)
-// x_a != x_b : either(a, 1, b, 1), either(a, 0, b, 0)
+// Force x_a = va: either(a, va, a, va)
+// Implication x_a ⮕ x_b: either(a, 0, b, 1)
+// x_a != x_b: either(a, 1, b, 1), either(a, 0, b, 0)
 // No solution iff x and !x are in the same SCC
 // Tarjan numbers SCCs in reverse topological order,
 //   x = true iff scc[x] < scc[!x]
@@ -29,5 +29,4 @@ struct TWOSAT {
       val[i] = tj.scc[i] < tj.scc[i + n];
     }
     return true;
-  }
-};
+  } };

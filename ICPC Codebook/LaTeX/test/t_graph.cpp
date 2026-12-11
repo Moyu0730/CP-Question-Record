@@ -2,12 +2,14 @@
 #include "../src/1-ds/seg.cpp"
 #include "../src/2-graph/bellman.cpp"
 #include "../src/2-graph/dijkstra.cpp"
+#include "../src/2-graph/bfs01.cpp"
+#include "../src/2-graph/topo.cpp"
 #include "../src/2-graph/floyd.cpp"
 #include "../src/2-graph/scc.cpp"
 #include "../src/2-graph/hld.cpp"
 mt19937_64 rng(2);
 int rnd( int l, int r ){ return uniform_int_distribution<int>(l, r)(rng); }
-BELLMAN bf; DIJKSTRA dij; FLOYD fw; TARJAN tj; HLD hld;
+BFS01 b01; TOPO tp; BELLMAN bf; DIJKSTRA dij; FLOYD fw; TARJAN tj; HLD hld;
 int val[2005];
 signed main(){
   for( int t = 0 ; t < 200 ; ++t ){
@@ -71,6 +73,38 @@ signed main(){
       }
       s += val[a];
       assert(hld.path(u, v) == s);
+    }
+  }
+  // 0-1 BFS vs Dijkstra
+  for( int t = 0 ; t < 300 ; ++t ){
+    int n = rnd(1, 30), m = rnd(0, 80);
+    b01.init(n); dij.init(n);
+    for( int i = 0 ; i < m ; ++i ){
+      int u = rnd(1, n), v = rnd(1, n), w = rnd(0, 1);
+      b01.add_edge(u, v, w); dij.add_edge(u, v, w);
+    }
+    b01.run(1); dij.run(1);
+    for( int v = 1 ; v <= n ; ++v ) assert(b01.dis[v] == ( dij.dis[v] == MEMLLINF ? LLINF : dij.dis[v] ));
+  }
+  // topological sort : order respects edges, fails iff there is a cycle
+  for( int t = 0 ; t < 300 ; ++t ){
+    int n = rnd(1, 12), m = rnd(0, 20);
+    tp.init(n);
+    vector<pii> es;
+    for( int i = 0 ; i < m ; ++i ){ int u = rnd(1, n), v = rnd(1, n); tp.add_edge(u, v); es.pb({u, v}); }
+    vector<int> c(n + 1, 0); bool cyc = false;
+    function<void(int)> dfs = [&]( int u ){
+      c[u] = 1;
+      for( auto [a, b] : es ) if( a == u ){ if( c[b] == 1 ) cyc = true; else if( !c[b] ) dfs(b); }
+      c[u] = 2;
+    };
+    for( int i = 1 ; i <= n ; ++i ) if( !c[i] ) dfs(i);
+    bool ok = tp.run();
+    assert(ok == !cyc);
+    if( ok ){
+      vector<int> pos(n + 1);
+      for( int i = 0 ; i < n ; ++i ) pos[tp.ord[i]] = i;
+      for( auto [u, v] : es ) assert(pos[u] < pos[v]);
     }
   }
   cout << "OK\n";

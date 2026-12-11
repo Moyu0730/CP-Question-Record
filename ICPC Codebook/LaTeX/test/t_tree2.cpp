@@ -36,7 +36,7 @@ signed main(){
       for( int a : ks ) for( int b : ks ) cl.insert(vt.lca.query(a, b));
       assert(set<int>(ALL(vs)) == cl);
       map<int, int> vp;
-      for( int u : vs ) for( int c : vt.g[u] ) vp[c] = u;
+      for( int u : vs ) for( int c : vt.edge[u] ) vp[c] = u;
       for( int u : vs ){
         int x = par[u];
         while( x && !cl.count(x) ) x = par[x];

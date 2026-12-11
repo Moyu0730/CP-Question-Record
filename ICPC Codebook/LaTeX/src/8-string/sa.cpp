@@ -1,14 +1,14 @@
 // Time Complexity $O(N\log N)$ SA, $O(N)$ LCP
-// Usage : SUFFIX sf(s); sf.sa[i], sf.rk[i], sf.lcp[i]
-// sa[i] : start of the i-th smallest suffix, sa[0] = n
-//   is the empty suffix, rk : inverse of sa
-// lcp[i] : LCP of suffixes sa[i - 1] and sa[i] ( Kasai )
-// LCP of suffixes x, y : min of lcp over ranks
-//   ( rk[x], rk[y] ], use @{sparse} Sparse Table
-// Distinct substrings : n(n + 1)/2 - sum of lcp
-// s must not contain '\0', chars < lim ( else remap )
-// Doubling : sort by ( rank of [i, i + j), rank of
-//   [i + j, i + 2j) ) with counting sort
+// Usage: SUFFIX sf(s); sf.sa[i], sf.rk[i], sf.lcp[i]
+// sa[i]: start of the i-th smallest suffix, sa[0] = n
+//   is the empty suffix, rk: inverse of sa
+// lcp[i]: LCP of suffixes sa[i - 1] and sa[i] (Kasai)
+// LCP of suffixes x, y: min of lcp over ranks
+//   (rk[x], rk[y]], use @{sparse} Sparse Table
+// Distinct substrings: n(n + 1)/2 - sum of lcp
+// s must not contain '\0', chars < lim (else remap)
+// Doubling: sort by (rank of [i, i + j), rank of
+//   [i + j, i + 2j)) with counting sort
 struct SUFFIX {
   vector<int> sa, rk, lcp;
   SUFFIX( const string &s, int lim = 256 ){
@@ -22,7 +22,7 @@ struct SUFFIX {
         if( sa[i] >= j ) y[p++] = sa[i] - j;
       }
       fill(ALL(ws), 0);
-      for( int i = 0 ; i < n ; ++i ) ws[x[i]]++;
+      for( int i = 0 ; i < n ; ++i ) ++ws[x[i]];
       for( int i = 1 ; i < lim ; ++i ) ws[i] += ws[i - 1];
       for( int i = n - 1 ; i >= 0 ; --i ){
         sa[--ws[x[y[i]]]] = y[i];
@@ -38,9 +38,7 @@ struct SUFFIX {
     for( int i = 0 ; i < n ; ++i ) rk[sa[i]] = i;
     for( int i = 0 ; i < n - 1 ; ++i ){
       int j = sa[rk[i] - 1];
-      if( k ) k--;
-      while( s[i + k] == s[j + k] ) k++;
+      if( k ) --k;
+      while( s[i + k] == s[j + k] ) ++k;
       lcp[rk[i]] = k;
-    }
-  }
-};
+    } } };

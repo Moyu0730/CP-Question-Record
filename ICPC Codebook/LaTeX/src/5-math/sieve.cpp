@@ -7,9 +7,9 @@
  * 4611686018427387847, 9223372036854775783,
  * 18446744073709551557 */
 // Time Complexity $O(N)$
-// Usage : SIEVE sv; sv.init(n); ( n < MAXN )
-// primes, mpf ( min prime factor ), phi, mu
-// Memory : 3 arrays of size MAXN ( 8 bytes each )
+// Usage: SIEVE sv; sv.init(n); (n < MAXN)
+// primes, mpf (min prime factor), phi, mu
+// Memory: 3 arrays of size MAXN (8 bytes each)
 struct SIEVE {
   bitset<MAXN> is_prime;
   vector<int> primes;
@@ -37,11 +37,9 @@ struct SIEVE {
         }else{
           phi[i * p] = phi[i] * ( p - 1 );
           mu[i * p] = -mu[i];
-        }
-      }
-    }
-  }
-  // Get Factors : all factors of x ( x <= n )
+        } } } }
+  // Get Factors: all factors of x (x <= n), unsorted,
+  //   x > n: trial division up to sqrt(x)
   vector<int> factor( int x ){
     vector<int> res = {1};
     while( x > 1 ){
@@ -58,5 +56,4 @@ struct SIEVE {
       res.swap(tmp);
     }
     return res;
-  }
-};
+  } };

@@ -1,11 +1,11 @@
-// Time Complexity $O(N^{1/4})$ expected per factor
+// Time Complexity $O(\sqrt[4]{N})$ expected per factor
 // Must be used with @{millerrabin} Miller-Rabin
-// Usage : vector<int> f = factorize(x); ( x < 2^63 )
+// Usage: vector<int> f = factorize(x); (x < 2^63)
 //   prime factors sorted with repeats, 12 = {2, 2, 3}
-// rho(n) : a non-trivial factor of composite n,
-//   f(x) = x^2 + c walks into a cycle mod p ( birthday )
+// rho(n): a non-trivial factor of composite n,
+//   f(x) = x^2 + c walks into a cycle mod p (birthday)
 // 64 differences are multiplied before one gcd
-// Divisor count / sum : group the equal primes
+// Divisor count / sum: group the equal primes
 int rho( int n ){
   if( n % 2 == 0 ) return 2;
   static mt19937_64 gen(20260);
@@ -22,16 +22,13 @@ int rho( int n ){
         q = (__int128)q * abs(x - y) % n;
       }
       d = __gcd(q, n);
-      if( d == n ){ // overshoot : redo one step at a time
+      if( d == n ){ // overshoot: redo one step at a time
         x = xs, y = ys, d = 1;
         while( d == 1 ){
           x = f(x), y = f(f(y)), d = __gcd(abs(x - y), n);
-        }
-      }
-    }
+        } } }
     if( d != n ) return d;
-  }
-}
+  } }
 void factor( int n, vector<int> &res ){
   if( n == 1 ) return;
   if( is_prime(n) ){ res.pb(n); return; }

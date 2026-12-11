@@ -1,7 +1,7 @@
 // Time Complexity $O(|S|)$
-// Usage : TRIE trie; trie.init();
+// Usage: TRIE trie; trie.init();
 // Only 'a' ~ 'z', change 26 and ch - 'a' if needed
-// Prefix count : add cnt[pos]++ on each step
+// Prefix count: add ++cnt[pos] on each step
 struct TRIE {
   static const int MAXT = 1e6 + 5; // total length
   int nxt[MAXT][26], cnt;
@@ -12,7 +12,7 @@ struct TRIE {
     exist[0] = false;
   }
   int new_node(){
-    cnt++;
+    ++cnt;
     MEM(nxt[cnt], 0);
     exist[cnt] = false;
     return cnt;
@@ -34,5 +34,4 @@ struct TRIE {
       pos = nxt[pos][c];
     }
     return exist[pos];
-  }
-};
+  } };

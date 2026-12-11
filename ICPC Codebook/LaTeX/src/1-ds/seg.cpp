@@ -1,15 +1,15 @@
-// Time Complexity $O(\log N)$ ( Range Add, Range Sum )
-// Usage : SEG<int> seg; seg.init(n, arr); arr[1..n]
+// Time Complexity $O(\log N)$ (Range Add, Range Sum)
+// Usage: SEG<int> seg; seg.init(n, arr); arr[1..n]
 // arr[1..n] is read only in init(), 1-based
-// gV() = val + tag * len : tag is a pending add
-// update(mL, mR, mV) : add mV to arr[mL..mR]
-// query(qL, qR)      : sum of arr[qL..qR]
-// Point update : update(p, p, v)
-// Range Max / Min : change FUNC to max / min,
+// gV() = val + tag * len: tag is a pending add
+// update(mL, mR, mV): add mV to arr[mL..mR]
+// query(qL, qR): sum of arr[qL..qR]
+// Point update: update(p, p, v)
+// Range Max / Min: change FUNC to max / min,
 //   identity 0 ⮕ -LLINF / LLINF,
-//   gV() ⮕ val + tag ( add does not scale by len )
-// Range Assign : needs a second tag ( assign first )
-// Memory : 4N nodes, ARRAY is sized in init()
+//   gV() ⮕ val + tag (add does not scale by len)
+// Range Assign: needs a second tag (assign first)
+// Memory: 4N nodes, ARRAY is sized in init()
 // Call init() again for each test case
 // Recursion depth is $O(\log N)$ only
 template<tpn T> struct SEG {
@@ -75,5 +75,4 @@ template<tpn T> struct SEG {
     update(L, M, mL, mR, mV, nL);
     update(M + 1, R, mL, mR, mV, nR);
     pull(x);
-  }
-};
+  } };

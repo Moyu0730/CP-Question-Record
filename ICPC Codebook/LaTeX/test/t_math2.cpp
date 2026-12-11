@@ -10,7 +10,6 @@
 #include "../src/5-math/gauss.cpp"
 #include "../src/5-math/bsgs.cpp"
 #include "../src/5-math/bm.cpp"
-#include "../src/5-math/simplex.cpp"
 mt19937_64 rng(10);
 int rnd( int l, int r ){ return uniform_int_distribution<int>(l, r)(rng); }
 signed main(){
@@ -93,28 +92,6 @@ signed main(){
     auto got = bm(vector<int>(s.begin(), s.begin() + 2 * L + 4));
     assert((int)got.sz <= L);
     for( int k = 0 ; k < 300 ; k += 7 ) assert(linear_rec(s, got, k) == s[k]);
-  }
-  // simplex : 2 variables vs vertex enumeration
-  for( int t = 0 ; t < 300 ; ++t ){
-    int m = rnd(1, 5);
-    vector<vector<double>> A; vector<double> b, c = {(double)rnd(-5, 5), (double)rnd(-5, 5)};
-    for( int i = 0 ; i < m ; ++i ){ A.pb({(double)rnd(-5, 5), (double)rnd(-5, 5)}); b.pb(rnd(-10, 20)); }
-    A.pb({1, 0}); b.pb(10); A.pb({0, 1}); b.pb(10);
-    vector<vector<double>> L = A; vector<double> R = b;
-    L.pb({-1, 0}); R.pb(0); L.pb({0, -1}); R.pb(0);
-    double best = -1e18; bool feas = false;
-    for( int i = 0 ; i < (int)L.sz ; ++i ) for( int j = i + 1 ; j < (int)L.sz ; ++j ){
-      double det = L[i][0] * L[j][1] - L[i][1] * L[j][0];
-      if( fabs(det) < 1e-12 ) continue;
-      double x = ( R[i] * L[j][1] - L[i][1] * R[j] ) / det, y = ( L[i][0] * R[j] - R[i] * L[j][0] ) / det;
-      bool ok = true;
-      for( int k = 0 ; k < (int)L.sz ; ++k ) ok &= L[k][0] * x + L[k][1] * y <= R[k] + 1e-9;
-      if( ok ){ feas = true; best = max(best, c[0] * x + c[1] * y); }
-    }
-    SIMPLEX lp(A, b, c); vector<double> x;
-    double v = lp.solve(x);
-    if( !feas ) assert(v == -1 / .0);
-    else assert(fabs(v - best) < 1e-6);
   }
   cout << "OK\n";
 }

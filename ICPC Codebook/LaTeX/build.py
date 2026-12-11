@@ -1,14 +1,16 @@
 """Build the Code Book PDF ( XeLaTeX ).
 
-  python build.py 10             build ../2026 Code Book v10.pdf
-  python build.py 10 --no-pack   keep the order written in book.py
+  python build.py                build ../2026 Code Book v<VERSION + 1>.pdf, bump VERSION
+  python build.py 10             build ../2026 Code Book v10.pdf, set VERSION to 10
+  python build.py --no-pack      keep the order written in book.py
   python build.py --dry          build only build/main.pdf
 
 Steps
   1. render every source file in src/ to LaTeX ( syntax colors, line numbers )
   2. measure every block with XeLaTeX
-  3. pack : reorder sections inside each chapter so that no block is split
-     across columns and the fewest columns are used ( simulated annealing )
+  3. pack : reorder sections inside each chapter so that the fewest columns are used
+     ( simulated annealing ); a code block that does not fit continues in the next
+     column when both parts keep at least SPLIT lines, otherwise it moves whole
   4. write content.tex, compile main.tex, fill the scratch grid so the PDF
      has exactly PAGES pages, verify block positions, copy the PDF
 """
@@ -16,13 +18,14 @@ import os, re, sys, json, random, math, shutil, subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from book import BOOK, TOC_SHORT
+from book import BOOK, TOC_SHORT, STICK
 
 PAGES = 25                        # ICPC limit, the grid fills up to here
 WIDTH = 66                        # code characters per line ( 7pt Consolas, 67 fit )
 GAP = 5.0                         # \cbgap
 HEAD = {1: 20.0, 2: 15.0, 3: 12.5}   # fixed heading heights ( codebook.sty )
 LEAD = 8.0                        # \cblead
+SPLIT = 4                         # a code block split across columns keeps >= 4 lines per part
 XELATEX = shutil.which('xelatex') or os.path.expandvars(
     r'%LOCALAPPDATA%\Programs\MiKTeX\miktex\bin\x64\xelatex.exe')
 BUILD = os.path.join(HERE, 'build')
@@ -56,10 +59,20 @@ def load_book():
     return chapters
 
 
+def stick(o):
+    """move every STICK key right after its anchor"""
+    for v in o['items'] + list(o['children'].values()):
+        for k, a in STICK.items():
+            if k in v and a in v:
+                v.remove(k)
+                v.insert(v.index(a) + 1, k)
+    return o
+
+
 def default_order(chapters):
-    return {'items': [[n['key'] for n in ch['items']] for ch in chapters],
+    return stick({'items': [[n['key'] for n in ch['items']] for ch in chapters],
             'children': {n['key']: [c['key'] for c in n['children']]
-                         for ch in chapters for n in ch['items'] if n['children']}}
+                         for ch in chapters for n in ch['items'] if n['children']}})
 
 
 def walk(chapters, order):
@@ -249,10 +262,17 @@ WARN = []
 
 def render_code(path, lines, kind):
     tok = {'cpp': cpp_tokens, 'mk': mk_tokens, 'sh': sh_tokens}[kind]
-    out, state = [], False
-    for no, line in enumerate(lines, 1):
+    out, state, no, joined, depth = [], False, 0, False, 0
+    for src, line in enumerate(lines, 1):
         toks, state = tok(line.rstrip('\n'), state)
-        first = True
+        first = not joined and depth == 0       # after a trailing \ or inside open ( [ it is still the same line
+        no += first
+        joined = line.rstrip().endswith('\\')
+        bold = line.lstrip().startswith('// Time Complexity')
+        if kind == 'cpp':
+            depth += sum(t.count('(') + t.count('[') - t.count(')') - t.count(']')
+                         for c, t in toks if c not in ('C', 'CM') and t[:1] not in '"\'')
+            depth = 0 if line.rstrip().endswith('{') else max(depth, 0)   # a lambda body gets numbers again
         while True:
             if vis_len(toks) <= WIDTH:
                 part, toks = toks, []
@@ -263,8 +283,9 @@ def render_code(path, lines, kind):
                 ind = 8 if line.lstrip().startswith('#') else len(line) - len(line.lstrip()) + 4
                 toks = [('', ' ' * ind)] + [(c, t.lstrip() if i == 0 else t)
                                             for i, (c, t) in enumerate(toks)]
-                WARN.append('wrapped %s:%d' % (path, no))
+                WARN.append('wrapped %s:%d' % (path, src))
             tex = to_latex(part)
+            tex = r'\TC{%s}' % tex if bold else tex
             out.append((r'\cl{%02d}{%s}' % (no, tex)) if first else (r'\cc{%s}' % tex))
             first = False
             if not toks:
@@ -307,18 +328,11 @@ def xelatex(name, runs=1):
 
 
 def toc_tex(chapters, order):
-    ent = [(lvl, num, n) for lvl, num, n in walk(chapters, order)]
-    rows = (len(ent) + 3) // 4
-    cols = [ent[i * rows:(i + 1) * rows] for i in range(4)]
-    body = []
-    for col in cols:
-        body.append(r'\toccol{%' + '\n' + '\n'.join(
-            r'\tocl{%d}{%s}{%s}{%s}' % (lvl, num, esc(TOC_SHORT.get(n['key'], n['title'])).replace(r'\ ', ' '),
-                                        n['key'])
-            for lvl, num, n in col) + '}')
-    return ('\\setlength\\tocw{\\dimexpr(\\textwidth-18pt)/4\\relax}%\n'
-            '\\twocolumn[{\\hbox to\\textwidth{' + '\\hfill\n'.join(body) + '}'
-            '\\vskip2pt\\hrule}]\n')
+    """one \\cblead line per entry, in the column flow like the code ( breaks between lines )"""
+    return ('{\\offinterlineskip\n' + '\n'.join(
+        r'\tocl{%d}{%s}{%s}{%s}' % (lvl, num, esc(TOC_SHORT.get(n['key'], n['title'])).replace(r'\ ', ' '),
+                                    n['key'])
+        for lvl, num, n in walk(chapters, order)) + '\\par}\\vskip\\cbgap\n')
 
 
 def measure(chapters, order, nums):
@@ -329,8 +343,7 @@ def measure(chapters, order, nums):
         if n['file']:
             blocks[n['key']] = render_file(n['file'], nums)
     doc = ['\\documentclass[twocolumn]{article}', '\\usepackage{codebook}', '\\begin{document}',
-           '\\makeatletter', toc_tex(chapters, order),
-           '\\typeout{CBCAP \\the\\@colht}', '\\typeout{CBTH \\the\\textheight}']
+           '\\typeout{CBTH \\the\\textheight}']
     for k, b in blocks.items():
         doc.append('\\setbox0\\vbox{\\hsize\\columnwidth\\offinterlineskip\\cbbody{%s}}'
                    '\\typeout{CBM %s \\the\\ht0}' % (b, k))
@@ -341,103 +354,167 @@ def measure(chapters, order, nums):
     log = log.replace('\n', ' ')
     pt = lambda s: float(s.replace('pt', ''))
     H = {m.group(1): pt(m.group(2)) for m in re.finditer(r'CBM (\w+) ([\d.]+pt)', log)}
-    cap1 = pt(re.search(r'CBCAP ([\d.]+pt)', log).group(1))
     th = pt(re.search(r'CBTH ([\d.]+pt)', log).group(1))
     wide = len(re.findall(r'CBWIDE', log))
-    return H, cap1, th, blocks, wide
+    return H, th, blocks, wide
 
 # ================================================================
 #  packing
 # ================================================================
 
 
-def simulate(chapters, order, H, cap1, th):
-    col, y, lay = 0, None, []
-    for ch in chains(chapters, order):
-        h = sum(HEAD[l] for l, _, _ in ch) + H[ch[-1][2]['key']]
-        s = 0 if y is None else y + GAP
-        cap = cap1 if col < 2 else th
-        if s + h > cap - 0.1 and y is not None:
+def code_lines(block):
+    """the \\cl / \\cc lines of a code block, None for a text block ( never split )"""
+    return block.split('\n')[1:-1] if block.startswith('\\begin{cbcode}') else None
+
+
+def split_at(lines, k):
+    """lines kept in the first part when only k lines fit, 0 = do not split"""
+    if lines is None:
+        return 0
+    k = min(k, len(lines) - SPLIT)              # leave SPLIT lines for the next column
+    while k > 0 and lines[k].startswith('\\cc'):  # never separate a wrapped line
+        k -= 1
+    return k if k >= SPLIT else 0
+
+
+def simulate(chapters, order, H, th, lines):
+    """lay : ( column, top, height, chain, part ), part = None or a ( start, end ) line slice"""
+    cs = chains(chapters, order)
+    per = int(th // LEAD)                       # TOC lines per column
+    toc = sum(map(len, cs))
+    col = (toc - 1) // per
+    y, lay = (toc - col * per) * LEAD, []
+    for ch in cs:
+        key = ch[-1][2]['key']
+        head = sum(HEAD[l] for l, _, _ in ch)
+        h = head + H[key]
+        s = y + GAP
+        if s + h > th - 0.1:
+            # cut only in a left column, so both parts are on the same page
+            k = 0 if col % 2 else split_at(lines[key], int((th - 1 - s - head) // LEAD))
+            if k:
+                lay.append((col, s, head + k * LEAD, ch, (0, k)))
+                col += 1
+                y = H[key] - k * LEAD
+                lay.append((col, 0, y, ch, (k, None)))
+                continue
             col += 1
             s = 0
         y = s + h
-        lay.append((col, s, h, ch))
+        lay.append((col, s, h, ch, None))
     return col, y, lay
 
 
-def score(chapters, order, H, cap1, th):
-    """fewer columns first, then fuller columns ( sum of fill^2, classic bin packing guide )"""
-    col, y, lay = simulate(chapters, order, H, cap1, th)
+def chapter_of(chapters):
+    """content key -> chapter index"""
+    return {k: ci for ci, ch in enumerate(chapters) for n in ch['items']
+            for k in [n['key']] + [c['key'] for c in n['children']]}
+
+
+def score(chapters, order, H, th, lines, upto=None, cof=None):
+    """no block continued on the next page ( costs more than a column ), then the least blank :
+    sum of blank lines^2 per column ( TOC and last column excluded ), so no column is left half empty.
+    upto : only chapters <= upto count, their last column is still open ( the next chapter fills it )"""
+    col, y, lay = simulate(chapters, order, H, th, lines)
+    if upto is not None:
+        lay = [e for e in lay if cof[e[3][-1][2]['key']] <= upto]
+        col = max(e[0] for e in lay)
     used = [0.0] * (col + 1)
-    for c, s, h, _ in lay:
+    for c, s, h, _, _ in lay:
         used[c] = max(used[c], s + h)
-    return col * 1000 - 100 * sum((u / (cap1 if k < 2 else th)) ** 2 for k, u in enumerate(used))
+    splits = [e[0] for e in lay if e[4] and not e[4][0]]
+    cross = sum(c % 2 for c in splits)          # cut in a right column : rest is on the next page
+    blank = sum(((th - u) / LEAD) ** 2 for u in used[1:-1])
+    return (col * 30 + blank + 3 * len(splits)
+            + 1500 * cross + (10 ** 6 if col >= 2 * PAGES else 0))
 
 
-def pack(chapters, H, cap1, th, seed=7):
+def pack(chapters, H, th, lines, seed=7):
+    """anneal one chapter at a time, in book order : a chapter's layout only depends on the
+    chapters before it, so each search is small and settles ( one global search did not )"""
     random.seed(seed)
-    base = default_order(chapters)
-    movable = [ci for ci, ch in enumerate(chapters)
-               if not ch['opts'].get('fixed') and len(ch['items']) > 1 + bool(ch['opts'].get('first'))]
-    groups = [n['key'] for ch in chapters if not ch['opts'].get('fixed')
-              for n in ch['items'] if len(n['children']) > 1]
+    cof = chapter_of(chapters)
+    order = default_order(chapters)
+    for ci, ch in enumerate(chapters):
+        lo = 1 if ch['opts'].get('first') else 0
+        groups = [n['key'] for n in ch['items'] if len(n['children']) > 1]
+        free = len(ch['items']) - lo >= 2
+        if ch['opts'].get('fixed') or not ( free or groups ):
+            continue
 
-    def neighbour(o):
-        o = json.loads(json.dumps(o))
-        if groups and random.random() < 0.25:
-            v = o['children'][random.choice(groups)]
-            i, j = random.sample(range(len(v)), 2)
-            v[i], v[j] = v[j], v[i]
-            return o
-        ci = random.choice(movable)
-        gs = o['items'][ci]
-        lo = 1 if chapters[ci]['opts'].get('first') else 0
-        i, j = random.sample(range(lo, len(gs)), 2)
-        if random.random() < 0.5:
-            gs[i], gs[j] = gs[j], gs[i]
-        else:
-            gs.insert(j, gs.pop(i))
-        return o
+        def neighbour(o):
+            o = json.loads(json.dumps(o))
+            if groups and ( not free or random.random() < 0.25 ):
+                v = o['children'][random.choice(groups)]
+                i, j = random.sample(range(len(v)), 2)
+                v[i], v[j] = v[j], v[i]
+                return stick(o)
+            gs = o['items'][ci]
+            i, j = random.sample(range(lo, len(gs)), 2)
+            if random.random() < 0.5:
+                gs[i], gs[j] = gs[j], gs[i]
+            else:
+                gs.insert(j, gs.pop(i))
+            return stick(o)
 
-    f = lambda o: score(chapters, o, H, cap1, th)
-    best, bestv = base, f(base)
-    for restart in range(2):
-        cur, curv = base, f(base)
-        T = 50.0
-        for it in range(100000):
-            n = neighbour(cur)
-            v = f(n)
-            if v < curv or random.random() < math.exp((curv - v) / T):
-                cur, curv = n, v
-                if v < bestv:
-                    best, bestv = n, v
-            T = max(0.05, T * 0.9998)
-    return best
+        f = lambda o: score(chapters, o, H, th, lines, ci, cof)
+        best, bestv = order, f(order)
+        for restart in range(2):
+            cur, curv = best, bestv
+            T = 50.0
+            for it in range(15000):
+                n = neighbour(cur)
+                v = f(n)
+                if v < curv or random.random() < math.exp((curv - v) / T):
+                    cur, curv = n, v
+                    if v < bestv:
+                        best, bestv = n, v
+                T = max(0.05, T * 0.9995)
+        order = best
+    return order
+
+
+def pack_best(chapters, H, th, lines, seeds=(1, 4, 7, 11)):
+    """annealing results vary a lot by seed : run several in parallel, keep the best"""
+    from multiprocessing import Pool
+    with Pool(len(seeds)) as p:
+        res = p.starmap(pack, [(chapters, H, th, lines, s) for s in seeds])
+    return min(res, key=lambda o: score(chapters, o, H, th, lines))
 
 # ================================================================
 #  main
 # ================================================================
 
 
-def content_tex(chapters, order, nums, blocks, grid_cols):
+def mark(e):
+    """position-mark name of a lay entry, the continued part of a split block gets -2"""
+    return e[3][-1][2]['key'] + ('-2' if e[4] and e[4][0] else '')
+
+
+def content_tex(chapters, order, nums, blocks, lay, grid_cols):
     out = ['% generated by build.py, edit src/ and book.py instead', toc_tex(chapters, order)]
-    for ch in chains(chapters, order):
-        heads = ''.join(head_tex(l, num, n) for l, num, n in ch)
+    for e in lay:
+        ch, part = e[3], e[4]
         key = ch[-1][2]['key']
-        out.append('\\cbblock{%s}{%s%%\n\\cbbody{%s}}' % (key, heads, blocks[key]))
+        heads = '' if part and part[0] else ''.join(head_tex(l, num, n) for l, num, n in ch)
+        body = blocks[key]
+        if part:
+            body = '\\begin{cbcode}\n' + '\n'.join(code_lines(body)[part[0]:part[1]]) + '\n\\end{cbcode}'
+        out.append('\\cbblock{%s}{%s%%\n\\cbbody{%s}}' % (mark(e), heads, body))
     out.append('\\cbgridrest')
     out += ['\\cbgridcol'] * grid_cols
     return '\n'.join(out) + '\n'
 
 
-def verify(chapters, order):
+def verify(lay):
     pos = {}
     for line in open(os.path.join(BUILD, 'main.cbpos'), encoding='utf-8'):
         tb, key, page, x, y = line.split()
         pos[(tb, key)] = (int(page), int(x) / 65536, int(y) / 65536)
     bad = []
-    for ch in chains(chapters, order):
-        k = ch[-1][2]['key']
+    for e in lay:
+        k = mark(e)
         t, b = pos[('T', k)], pos[('B', k)]
         if t[0] != b[0] or abs(t[1] - b[1]) > 1 or b[2] < 13.5:
             bad.append(k)
@@ -446,40 +523,44 @@ def verify(chapters, order):
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
-    version = args[0] if args else open(os.path.join(HERE, 'VERSION')).read().strip()
+    vfile = os.path.join(HERE, 'VERSION')
+    version = args[0] if args else str(int(open(vfile).read()) + 1)
     chapters = load_book()
     order = default_order(chapters)
     order_file = os.path.join(HERE, 'order.json')
     nums = numbering(chapters, order)
-    H, cap1, th, blocks, wide = measure(chapters, order, nums)
-    print('measured %d blocks, page-1 column %.1fpt, column %.1fpt' % (len(H), cap1, th))
+    H, th, blocks, wide = measure(chapters, order, nums)
+    print('measured %d blocks, column %.1fpt' % (len(H), th))
     for k, h in H.items():
         if h + HEAD[2] + HEAD[1] > th:
             print('  WARNING block taller than a column :', k, h)
     if '--no-pack' not in sys.argv:
         for it in range(3):
-            order = pack(chapters, H, cap1, th)
+            order = pack_best(chapters, H, th, {k: code_lines(b) for k, b in blocks.items()})
             nums2 = numbering(chapters, order)
-            H2, cap1, th, blocks, wide = measure(chapters, order, nums2)
+            H2, th, blocks, wide = measure(chapters, order, nums2)
             if H2 == H and nums2 == nums:
                 break
             H, nums = H2, nums2
         nums = numbering(chapters, order)
     json.dump(order, open(order_file, 'w'), indent=1)
-    col, y, lay = simulate(chapters, order, H, cap1, th)
+    col, y, lay = simulate(chapters, order, H, th, {k: code_lines(b) for k, b in blocks.items()})
     print('content uses %d columns ( %.1f pages ), last column %.0f%% full'
           % (col + 1, (col + 1) / 2, 100 * y / th))
     if col + 1 > 2 * PAGES:
         sys.exit('content does not fit in %d pages' % PAGES)
     for k in range(col + 1):
         items = [e for e in lay if e[0] == k]
-        used = max(e[1] + e[2] for e in items)
-        print('  col %2d %3.0f%% : %s' % (k + 1, 100 * used / (cap1 if k < 2 else th),
-                                          ', '.join(e[3][-1][1] for e in items)))
+        used = max((e[1] + e[2] for e in items), default=th)   # empty : all TOC
+        print('  col %2d %3.0f%% : %s' % (k + 1, 100 * used / th, 'TOC' if not items else ', '.join(
+            e[3][-1][1] + ('' if not e[4] else '+' if e[4][0] else '~') for e in items)))
+    print('  ( ~ continues in the next column, + continued from the previous one )')
+    cross = [e[3][-1][1] for e in lay if e[4] and not e[4][0] and e[0] % 2]
+    print('blocks continued on the next page : %d %s' % (len(cross), ' '.join(cross)))
     grid = 2 * PAGES - 1 - col
     for attempt in range(4):
         open(os.path.join(BUILD, 'content.tex'), 'w', encoding='utf-8').write(
-            content_tex(chapters, order, nums, blocks, grid))
+            content_tex(chapters, order, nums, blocks, lay, grid))
         shutil.copy(os.path.join(HERE, 'main.tex'), BUILD)
         shutil.copy(os.path.join(HERE, 'codebook.sty'), BUILD)
         log = xelatex('main', runs=2)
@@ -492,7 +573,7 @@ def main():
         print('  pages %d, adjusting grid columns to %d' % (pages, grid))
     for w in re.findall(r'LaTeX Warning: (Label .*?multiply defined|Reference .*?undefined)', log):
         print('  LATEX WARNING :', w)
-    pos, bad = verify(chapters, order)
+    pos, bad = verify(lay)
     wide = len(re.findall(r'CBWIDE', log))
     print('pages %d, split / overflowing blocks %d, too wide lines %d' % (pages, len(bad), wide))
     for w in sorted(set(WARN)):
@@ -503,8 +584,10 @@ def main():
     if '--dry' in sys.argv:
         print('-> build/main.pdf ( dry run )')
         return
-    dst = os.path.join(os.path.dirname(HERE), '2026 Code Book v%s.pdf' % version)
+    out = os.path.dirname(HERE)
+    dst = os.path.join(out, '2026 Code Book v%s.pdf' % version)
     shutil.copy(os.path.join(BUILD, 'main.pdf'), dst)
+    open(vfile, 'w').write(version + '\n')
     print('->', dst)
 
 

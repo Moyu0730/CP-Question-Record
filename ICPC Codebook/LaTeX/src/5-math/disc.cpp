@@ -1,5 +1,5 @@
 // Time Complexity $O(N\log N)$
-// Usage : DISC disc; disc.init(n, arr);
+// Usage: DISC disc; disc.init(n, arr);
 // arr[1..n] becomes rank in [1, distinct.sz]
 struct DISC {
   vector<int> distinct;
@@ -10,8 +10,7 @@ struct DISC {
                    distinct.end());
     for( int i = 1 ; i <= n ; ++i ){
       arr[i] = get(arr[i]);
-    }
-  }
+    } }
   // value ⮕ rank
   int get( int x ){
     return LB(distinct, x) - distinct.begin() + 1;

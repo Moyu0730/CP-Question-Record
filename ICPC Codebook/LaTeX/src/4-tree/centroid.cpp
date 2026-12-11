@@ -1,16 +1,16 @@
-// Time Complexity $O(N\log N)$ ( + work per centroid )
-// Usage : CENTROID cd; cd.init(n); cd.add_edge(u, v);
-//         cd.build(); then cd.cpar[u] ( 0 = top )
-// Centroid : removing it leaves parts of size <= n / 2,
+// Time Complexity $O(N\log N)$ (+ work per centroid)
+// Usage: CENTROID cd; cd.init(n); cd.add_edge(u, v);
+//         cd.build(); then cd.cpar[u] (0 = top)
+// Centroid: removing it leaves parts of size <= n / 2,
 //   so the centroid tree has depth O(log N)
 // Every path u - v passes the centroid-tree LCA of u, v
-// Path problems ( count pairs with dist <= k ) : in
+// Path problems (count pairs with dist <= k): in
 //   decompose, after rem[c] = true, dfs the parts of c,
 //   combine their depth lists, then recurse
-// Point update / query ( nearest marked node ) :
-//   mark(u)  : for x = u ; x ; x = cpar[x] :
+// Point update / query (nearest marked node):
+//   mark(u): for x = u ; x ; x = cpar[x]:
 //              best[x] = min(best[x], dist(x, u))
-//   query(u) : min over the same x : best[x] + dist(x, u)
+//   query(u): min over the same x: best[x] + dist(x, u)
 //   dist with @{lca} LCA
 struct CENTROID {
   int n;
@@ -44,5 +44,4 @@ struct CENTROID {
   void build(){
     siz.as(n + 1, 0), cpar.as(n + 1, 0);
     rem.as(n + 1, false), decompose(1, 0);
-  }
-};
+  } };

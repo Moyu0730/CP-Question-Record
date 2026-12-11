@@ -15,12 +15,12 @@ comments are written as @{key} and replaced by the final section number.
 """
 
 BOOK = [
-    ('', {'first': True}, [
+    ('', {}, [
         ('default', 'Default Code', '0-basic/default.cpp'),
         ('compile', 'Compile Command', [
             ('minmk', 'Min Makefile Template', '0-basic/minmk.mk'),
-            ('mkusage', 'Usage', '0-basic/usage.sh'),
             ('makefile', 'Makefile Template', '0-basic/makefile.mk'),
+            ('mkusage', 'Usage', '0-basic/usage.sh'),
             ('flags', 'Compile Flags', '0-basic/flags.sh'),
         ]),
         ('misc', 'Miscellaneous', [
@@ -35,8 +35,7 @@ BOOK = [
         ('bitset', 'Bitset', '1-ds/bitset.cpp'),
         ('trie', 'Trie', '1-ds/trie.cpp'),
         ('dsu', 'Disjoint Set Union', '1-ds/dsu.cpp'),
-        ('chash', 'Custom Hash', '1-ds/chash.cpp'),
-        ('ordstat', 'Order Statistics', '1-ds/ordstat.cpp'),
+        ('chash', 'Anti-hack Custom Hash', '1-ds/chash.cpp'),
         ('bit', 'Binary Indexed Tree', '1-ds/bit.cpp', [
             ('inversion', 'Inversion Count', '1-ds/inversion.cpp'),
         ]),
@@ -46,6 +45,7 @@ BOOK = [
         ('linecont', 'Line Container (Convex Hull Trick)', '1-ds/linecont.cpp'),
         ('mo', "Mo's Algorithm", '1-ds/mo.cpp', [
             ('motree', "Mo's on Tree", '1-ds/motree.cpp'),
+            ('hilbert', 'Hilbert Order', '1-ds/hilbert.cpp'),
         ]),
         ('wavelet', 'Wavelet Matrix', '1-ds/wavelet.cpp'),
     ]),
@@ -53,20 +53,19 @@ BOOK = [
         ('sp', 'Shortest Path', [
             ('bellman', 'Bellman-Ford', '2-graph/bellman.cpp'),
             ('dijkstra', 'Dijkstra', '2-graph/dijkstra.cpp'),
+            ('bfs01', '0-1 BFS', '2-graph/bfs01.cpp'),
             ('floyd', 'Floyd-Warshall', '2-graph/floyd.cpp'),
+            ('ksp', 'K-th Shortest Path', '2-graph/ksp.cpp'),
+            ('sptrick', 'Shortest Path Tricks', '2-graph/f_sptrick.tex'),
         ]),
         ('cc', 'Connected Component', [
             ('scc', 'Tarjan SCC', '2-graph/scc.cpp'),
             ('bcc', 'BCC, Cut Vertex & Bridge', '2-graph/bcc.cpp'),
             ('twosat', '2-SAT', '2-graph/twosat.cpp'),
         ]),
+        ('topo', 'Topological Sort', '2-graph/topo.cpp'),
         ('hld', 'Heavy-Light Decomposition', '2-graph/hld.cpp'),
-        ('eulerpath', 'Euler Path / Circuit', '2-graph/euler.cpp'),
-        ('dominator', 'Dominator Tree', '2-graph/dominator.cpp'),
-        ('dmst', 'Directed MST (Chu-Liu)', '2-graph/dmst.cpp'),
-        ('mmc', 'Minimum Mean Cycle', '2-graph/mmc.cpp'),
-        ('maxclique', 'Maximum Clique', '2-graph/maxclique.cpp'),
-        ('steiner', 'Steiner Tree', '2-graph/steiner.cpp'),
+        ('eulerpath', 'Euler Path / Circuit', '2-graph/euler.cpp'),
         ('graphthm', 'Graph Theorems', '2-graph/f_graph.tex'),
     ]),
     ('Flow & Matching', {}, [
@@ -74,16 +73,14 @@ BOOK = [
         ('mcmf', 'Min Cost Max Flow', '3-flow/mcmf.cpp'),
         ('bimatch', 'Bipartite Matching (Hopcroft-Karp)', '3-flow/bimatch.cpp'),
         ('km', 'Weighted Bipartite Matching (KM)', '3-flow/km.cpp'),
-        ('genmatch', 'General Matching (Blossom)', '3-flow/genmatch.cpp'),
-        ('mincut', 'Global Min Cut (Stoer-Wagner)', '3-flow/mincut.cpp'),
-        ('gomoryhu', 'Gomory-Hu Tree', '3-flow/gomoryhu.cpp'),
-        ('matroid', 'Matroid Intersection', '3-flow/matroid.cpp'),
+        ('genmatch', 'General Matching (Blossom)', '3-flow/genmatch.cpp'),
         ('flowmodel', 'Flow Models', '3-flow/flowmodel.tex'),
     ]),
     ('Tree', {}, [
         ('diameter', 'Tree Diameter', '4-tree/diameter.cpp'),
         ('flatten', 'Tree Flatten', '4-tree/flatten.cpp'),
         ('kruskal', 'Minimum Spanning Tree (Kruskal)', '4-tree/kruskal.cpp'),
+        ('manhattan', 'Manhattan MST', '4-tree/manhattan.cpp'),
         ('lca', 'Lowest Common Ancestor', '4-tree/lca.cpp'),
         ('centroid', 'Centroid Decomposition', '4-tree/centroid.cpp'),
         ('virtualtree', 'Virtual Tree', '4-tree/virtualtree.cpp'),
@@ -91,11 +88,9 @@ BOOK = [
     ]),
     ('Math', {}, [
         ('exgcd', 'Extended GCD', '5-math/exgcd.cpp'),
-        ('factors', 'Get Factors', '5-math/factors.cpp'),
         ('sieve', 'Linear Sieve', '5-math/sieve.cpp'),
         ('modstruct', 'Mod Struct', '5-math/modstruct.cpp'),
         ('crt', 'Chinese Remainder Theorem', '5-math/crt.cpp'),
-        ('mmi', 'Modular Multiplicative Inverse', '5-math/mmi.cpp'),
         ('comb', 'Combination', '5-math/comb.cpp'),
         ('disc', 'Discretization', '5-math/disc.cpp'),
         ('phi', "Phi (Euler's Totient)", '5-math/phi.cpp'),
@@ -110,11 +105,15 @@ BOOK = [
             ('fft', 'FFT', '5-math/fft.cpp'),
             ('ntt', 'NTT', '5-math/ntt.cpp'),
             ('fwt', 'FWT (XOR / AND / OR)', '5-math/fwt.cpp'),
+            ('subconv', 'Subset Convolution', '5-math/subconv.cpp'),
+            ('poly', 'Polynomial Inv / Ln / Exp', '5-math/poly.cpp'),
         ]),
         ('gauss', 'Gaussian Elimination', '5-math/gauss.cpp'),
+        ('det', 'Determinant & Inverse (mod p)', '5-math/det.cpp'),
         ('bsgs', 'Baby-Step Giant-Step', '5-math/bsgs.cpp'),
+        ('sqrtmod', 'Modular Square Root', '5-math/sqrtmod.cpp'),
         ('bm', 'Berlekamp-Massey', '5-math/bm.cpp'),
-        ('simplex', 'Simplex (Linear Programming)', '5-math/simplex.cpp'),
+        ('lagrange', 'Lagrange Interpolation', '5-math/lagrange.cpp'),
         ('formula', 'Some Mathematical Formula', [
             ('euler', "Euler's Theorem", '5-math/f_euler.tex'),
             ('fermat', "Fermat's Little Theorem", '5-math/f_fermat.tex'),
@@ -132,6 +131,7 @@ BOOK = [
         ('point', '2D Point', '6-geometry/point.cpp'),
         ('polar', 'Polar Angle Sort', '6-geometry/polar.cpp'),
         ('hull', 'Convex Hull', '6-geometry/hull.cpp'),
+        ('convex', 'Point in Convex & Minkowski Sum', '6-geometry/convex.cpp'),
         ('trigf', 'Trigonometric Formula', [
             ('cosines', 'Law of Cosines', '6-geometry/f_cosines.tex'),
             ('sines', 'Law of Sines', '6-geometry/f_sines.tex'),
@@ -143,9 +143,8 @@ BOOK = [
         ('halfplane', 'Half-Plane Intersection', '6-geometry/halfplane.cpp'),
         ('closest', 'Closest Pair', '6-geometry/closest.cpp'),
         ('mec', 'Minimum Enclosing Circle', '6-geometry/mec.cpp'),
+        ('circle', 'Circle Intersection & Tangent', '6-geometry/circle.cpp'),
         ('calipers', 'Rotating Calipers', '6-geometry/calipers.cpp'),
-        ('hull3d', '3D Convex Hull', '6-geometry/hull3d.cpp'),
-        ('delaunay', 'Delaunay Triangulation', '6-geometry/delaunay.cpp'),
     ]),
     ('Dynamic Programming', {}, [
         ('knapsack', 'Knapsack', [
@@ -156,20 +155,18 @@ BOOK = [
         ('lis', 'Longest Increasing Subsequence', '7-dp/lis.cpp'),
         ('lcs', 'Longest Common Subsequence', '7-dp/lcs.cpp'),
         ('aliens', 'Aliens Trick (WQS Binary Search)', '7-dp/aliens.cpp'),
+        ('dpopt', 'DP Optimizations', '7-dp/f_dpopt.tex'),
     ]),
     ('String', {}, [
         ('kmp', 'KMP', '8-string/kmp.cpp'),
         ('rhash', 'Rolling Hash', '8-string/rhash.cpp'),
         ('zfunc', 'Z Function', '8-string/zfunc.cpp'),
         ('manacher', 'Manacher', '8-string/manacher.cpp'),
+        ('minrot', 'Minimum Rotation', '8-string/minrot.cpp'),
         ('sa', 'Suffix Array & LCP', '8-string/sa.cpp'),
         ('aho', 'Aho-Corasick', '8-string/aho.cpp'),
         ('pam', 'Palindromic Tree', '8-string/pam.cpp'),
         ('sam', 'Suffix Automaton', '8-string/sam.cpp'),
-    ]),
-    ('Classic Problem', {}, [
-        ('josephus', 'Josephus Problem', '9-classic/josephus.cpp'),
-        ('dlx', 'Dancing Links (DLX)', '9-classic/dlx.cpp'),
     ]),
     ('How to Debug', {'fixed': True, 'start': 0}, [
         ('presubmit', 'Pre-submit', '10-debug/presubmit.tex'),
@@ -181,18 +178,22 @@ BOOK = [
 ]
 
 # shorter titles for the 4-column table of contents ( headings keep the full title )
+# key : the key it always directly follows ( the packer moves them together )
+STICK = {'makefile': 'minmk', 'mkusage': 'makefile'}
+
 TOC_SHORT = {
     'linecont': 'Line Container (CHT)',
     'bimatch': 'Hopcroft-Karp Matching',
     'km': 'KM Weighted Matching',
     'mincut': 'Stoer-Wagner Min Cut',
     'kruskal': 'MST (Kruskal)',
-    'mmi': 'Modular Inverse',
-    'simplex': 'Simplex (LP)',
     'geomseq': 'Geometric Sequence',
     'exgcdgen': 'Ext GCD All Solutions',
     'mobius': 'Mobius & Divisors',
     'stirling': 'Stirling & Bell',
     'lis': 'Longest Increasing Subseq',
     'aliens': 'Aliens Trick (WQS)',
+    'det': 'Determinant (mod p)',
+    'circle': 'Circle Intersection',
+    'convex': 'In Convex & Minkowski',
 }

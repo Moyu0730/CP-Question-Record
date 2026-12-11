@@ -1,10 +1,10 @@
 // Time Complexity $O(\text{input size})$, ~5x faster than cin
-// Usage : int n = rd(); wt(n); ...
-//         flush_out(); ( at the end of main )
+// Usage: int n = rd(); wt(n); ...
+//         flush_out(); (at the end of main)
 // rd() reads one signed integer, skips any other chars
-// fread buffer : do NOT mix with cin / scanf / cout
-// wt(x, end) appends x and end ( default '\n' ) to obuf
-// LLONG_MIN can not be printed ( -x overflows )
+// fread buffer: do NOT mix with cin / scanf / cout
+// wt(x, end) appends x and end (default '\n') to obuf
+// LLONG_MIN can not be printed (-x overflows)
 static char ibuf[1 << 16], obuf[1 << 16];
 int ilen = 0, ipos = 0, opos = 0;
 inline int gc(){

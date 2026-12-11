@@ -1,5 +1,5 @@
-// Time Complexity $O(1)$ each ( one CPU instruction )
-// Usage : x is long long, call the ll versions
+// Time Complexity $O(1)$ each (one CPU instruction)
+// Usage: x is long long, call the ll versions
 __builtin_popcountll(x) // number of 1s
 __builtin_clzll(x) // leading zeros
 __builtin_ctzll(x) // trailing zeros
@@ -11,11 +11,11 @@ __lg(x) // $\left\lfloor {\log }_{2}(x)\right\rfloor$
 __builtin_mul_overflow(a, b, &r)
 __builtin_add_overflow(a, b, &r)
 __builtin_sub_overflow(a, b, &r)
-// 32-bit versions : __builtin_popcount(x) etc.
+// 32-bit versions: __builtin_popcount(x) etc.
 //   pass long long only to the ll versions
 // __lg(x) == 63 - __builtin_clzll(x) for x > 0
 // Bit tricks
-x & -x                  // lowest set bit ( lowbit )
+x & -x                  // lowest set bit (lowbit)
 x & ( x - 1 )           // remove lowest set bit
 x >> k & 1              // k-th bit of x
 x | ( 1LL << k )        // set k-th bit
@@ -26,7 +26,7 @@ x && !( x & ( x - 1 ) ) // x is a power of 2
 // 1 << k overflows when k >= 31, use 1LL << k
 // Enumerate all masks of n bits
 for( int mask = 0 ; mask < ( 1LL << n ) ; ++mask )
-// Enumerate all non-empty subsets of mask ( $3^n$ )
+// Enumerate all non-empty subsets of mask ($3^n$)
 for( int s = mask ; s ; s = ( s - 1 ) & mask )
-// Gray code of i : i ^ ( i >> 1 )
+// Gray code of i: i ^ (i >> 1)
 // __gcd(a, b), lcm = a / __gcd(a, b) * b

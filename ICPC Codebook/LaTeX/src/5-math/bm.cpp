@@ -1,13 +1,13 @@
 // Time Complexity $O(N^2)$ BM, $O(L^2\log K)$ k-th term
 // Must be used with @{ksm} Digit Exponentiation
-// Usage : vector<int> tr = bm(s); ( s[i] in [0, Mod) )
-//         int v = linear_rec(s, tr, k); ( 0-based s[k] )
-// bm : shortest recurrence of the given terms,
+// Usage: vector<int> tr = bm(s); (s[i] in [0, Mod))
+//         int v = linear_rec(s, tr, k); (0-based s[k])
+// bm: shortest recurrence of the given terms,
 //   s[i] = sum_j tr[j] * s[i - 1 - j], Mod is prime
-// Give at least 2L terms ( L = recurrence length ),
-//   e.g. 2 * ( matrix size or dp states ) + 10 terms
-// linear_rec : x^k mod the characteristic polynomial
-//   ( Kitamasa ), uses the first tr.sz terms of s
+// Give at least 2L terms (L = recurrence length),
+//   e.g. 2 * (matrix size or dp states) + 10 terms
+// linear_rec: x^k mod the characteristic polynomial
+//   (Kitamasa), uses the first tr.sz terms of s
 vector<int> bm( const vector<int> &s ){
   int n = s.sz, L = 0, m = 0, b = 1;
   vector<int> C(n), B(n), T;
@@ -40,14 +40,12 @@ int linear_rec( const vector<int> &s,
     for( int i = 0 ; i <= n ; ++i ){
       for( int j = 0 ; j <= n ; ++j ){
         res[i + j] = ( res[i + j] + a[i] * b[j] ) % Mod;
-      }
-    }
+      } }
     for( int i = 2 * n ; i > n ; --i ){
       for( int j = 0 ; j < n ; ++j ){
         int &v = res[i - 1 - j];
         v = ( v + res[i] * tr[j] ) % Mod;
-      }
-    }
+      } }
     res.rz(n + 1);
     return res;
   };

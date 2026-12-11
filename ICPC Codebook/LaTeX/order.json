@@ -1,111 +1,102 @@
 {
  "items": [
   [
-   "default",
    "misc",
+   "default",
    "compile"
   ],
   [
-   "bit",
+   "bitset",
+   "dsu",
+   "sparse",
    "seg",
-   "ordstat",
-   "linecont",
+   "bit",
    "trie",
+   "treap",
+   "linecont",
    "wavelet",
    "mo",
-   "dsu",
-   "bitset",
    "lichao",
-   "treap",
-   "sparse",
    "chash"
   ],
   [
-   "dmst",
-   "sp",
-   "dominator",
-   "steiner",
-   "eulerpath",
    "graphthm",
+   "eulerpath",
    "hld",
-   "maxclique",
-   "mmc",
-   "cc"
+   "cc",
+   "sp",
+   "topo"
   ],
   [
-   "mincut",
-   "matroid",
-   "gomoryhu",
-   "km",
-   "dinic",
    "genmatch",
-   "mcmf",
    "flowmodel",
-   "bimatch"
+   "mcmf",
+   "bimatch",
+   "dinic",
+   "km"
   ],
   [
-   "flatten",
    "diameter",
-   "centroid",
-   "lca",
    "virtualtree",
+   "centroid",
+   "manhattan",
+   "kruskal",
    "lct",
-   "kruskal"
+   "lca",
+   "flatten"
   ],
   [
-   "binexp",
-   "sieve",
-   "comb",
-   "millerrabin",
-   "modstruct",
-   "exgcd",
    "gauss",
-   "conv",
-   "disc",
-   "formula",
-   "simplex",
-   "mmi",
+   "sqrtmod",
+   "millerrabin",
    "bm",
-   "crt",
-   "pollard",
-   "phi",
+   "formula",
    "bsgs",
-   "factors"
+   "lagrange",
+   "binexp",
+   "modstruct",
+   "conv",
+   "pollard",
+   "det",
+   "exgcd",
+   "phi",
+   "comb",
+   "crt",
+   "disc",
+   "sieve"
   ],
   [
-   "closest",
-   "hull3d",
-   "pick",
-   "halfplane",
-   "trig",
-   "trigf",
-   "segline",
-   "delaunay",
-   "hull",
-   "mec",
    "calipers",
+   "trigf",
+   "mec",
+   "halfplane",
+   "segline",
+   "hull",
    "polar",
-   "point"
+   "circle",
+   "closest",
+   "point",
+   "trig",
+   "convex",
+   "pick"
   ],
   [
+   "dpopt",
+   "lis",
    "lcs",
    "aliens",
-   "lis",
    "knapsack"
   ],
   [
-   "sam",
-   "kmp",
-   "rhash",
-   "sa",
-   "manacher",
    "pam",
    "aho",
-   "zfunc"
-  ],
-  [
-   "dlx",
-   "josephus"
+   "zfunc",
+   "manacher",
+   "minrot",
+   "rhash",
+   "sa",
+   "sam",
+   "kmp"
   ],
   [
    "presubmit",
@@ -119,61 +110,67 @@
   "compile": [
    "minmk",
    "makefile",
-   "flags",
-   "mkusage"
+   "mkusage",
+   "flags"
   ],
   "misc": [
    "stack",
-   "bitwise",
+   "fastio",
    "builtin",
-   "fastio"
+   "bitwise"
   ],
   "bit": [
    "inversion"
   ],
   "mo": [
-   "motree"
+   "motree",
+   "hilbert"
   ],
   "sp": [
+   "sptrick",
+   "floyd",
+   "ksp",
+   "bfs01",
    "dijkstra",
-   "bellman",
-   "floyd"
+   "bellman"
   ],
   "cc": [
-   "bcc",
    "twosat",
-   "scc"
+   "scc",
+   "bcc"
   ],
   "binexp": [
-   "matexp",
    "matmul",
-   "ksm"
+   "ksm",
+   "matexp"
   ],
   "conv": [
    "fft",
+   "poly",
    "fwt",
+   "subconv",
    "ntt"
   ],
   "formula": [
-   "mobius",
-   "euler",
-   "stirling",
+   "exgcdgen",
    "binom",
-   "lucas",
    "geomseq",
-   "fermat",
-   "catalan",
+   "mobius",
+   "stirling",
    "burnside",
-   "exgcdgen"
+   "catalan",
+   "lucas",
+   "euler",
+   "fermat"
   ],
   "trigf": [
-   "sines",
+   "cosines",
    "trigfunc",
-   "cosines"
+   "sines"
   ],
   "knapsack": [
-   "knap01",
    "knapbnd",
+   "knap01",
    "knapunb"
   ]
  }

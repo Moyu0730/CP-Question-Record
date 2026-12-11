@@ -1,47 +1,41 @@
 // Time Complexity $O(N)$
-// Usage : DIAMETER dm; dm.init(n); dm.run();
-// DFS : the farthest node from 1 is an endpoint,
+// Usage: DIAMETER dm; dm.init(n); dm.run();
+// DFS: the farthest node from 1 is an endpoint,
 //   the farthest from it gives the diameter
-// DP  : dp[u][0] / dp[u][1] = longest / second
+// DP: dp[u][0] / dp[u][1] = longest / second
 //   longest downward path, works with weights
 struct DIAMETER {
-  int n, endPoint, maxDepth, res, dp[MAXN][2];
+  int n, end_pt, max_dep, res, dp[MAXN][2];
   vector<vector<int>> edge;
-  void init( int _n ){
-    n = _n;
-    edge.cr; edge.rz(n + 5);
-  }
+  void init( int _n ){ n = _n, edge.as(n + 1, {}); }
   void add_edge( int u, int v ){
-    edge[u].pb(v);
-    edge[v].pb(u);
+    edge[u].pb(v), edge[v].pb(u);
   }
   // Solved by DFS
-  void dfs( int root, int parent, int depth ){
-    if( depth > maxDepth ){
-      endPoint = root;
-      maxDepth = depth;
+  void dfs( int u, int p, int d ){
+    if( d > max_dep ){
+      end_pt = u;
+      max_dep = d;
     }
-    for( auto i : edge[root] ){
-      if( i != parent ) dfs(i, root, depth + 1);
-    }
-  }
+    for( int v : edge[u] ){
+      if( v != p ) dfs(v, u, d + 1);
+    } }
   int run(){
-    maxDepth = -1; dfs(1, 0, 0);
-    maxDepth = -1; dfs(endPoint, 0, 0);
-    return maxDepth;
+    max_dep = -1; dfs(1, 0, 0);
+    max_dep = -1; dfs(end_pt, 0, 0);
+    return max_dep;
   }
-  // Solved by DP ( res = 0, then diameter(1, 0) )
-  void diameter( int root, int parent ){
-    dp[root][0] = dp[root][1] = 0;
-    for( auto i : edge[root] ){
-      if( i == parent ) continue;
-      diameter(i, root);
-      int w = dp[i][0] + 1;
-      if( w > dp[root][0] ){
-        dp[root][1] = dp[root][0];
-        dp[root][0] = w;
-      }else if( w > dp[root][1] ) dp[root][1] = w;
+  // Solved by DP (res = 0, then diameter(1, 0))
+  void diameter( int u, int p ){
+    dp[u][0] = dp[u][1] = 0;
+    for( int v : edge[u] ){
+      if( v == p ) continue;
+      diameter(v, u);
+      int w = dp[v][0] + 1;
+      if( w > dp[u][0] ){
+        dp[u][1] = dp[u][0];
+        dp[u][0] = w;
+      }else if( w > dp[u][1] ) dp[u][1] = w;
     }
-    res = max(res, dp[root][0] + dp[root][1]);
-  }
-};
+    res = max(res, dp[u][0] + dp[u][1]);
+  } };

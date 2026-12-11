@@ -1,9 +1,9 @@
 // Time Complexity $O(V^3)$
-// Usage : FLOYD fw; fw.init(n); fw.run();
+// Usage: FLOYD fw; fw.init(n); fw.run();
 // Negative cycle exists iff dis[i][i] < 0
-// dis[i][j] : shortest i ⮕ j, k is the middle node
+// dis[i][j]: shortest i ⮕ j, k is the middle node
 // Loop order must be k, i, j
-// MAXV = 505 : $O(V^3)$ ~ 1.25e8 operations
+// MAXV = 505: $O(V^3)$ ~ 1.25e8 operations
 struct FLOYD {
   static const int MAXV = 505;
   int n, dis[MAXV][MAXV];
@@ -23,8 +23,4 @@ struct FLOYD {
               dis[k][j] == MEMLLINF ) continue;
           dis[i][j] = min(dis[i][j],
                           dis[i][k] + dis[k][j]);
-        }
-      }
-    }
-  }
-};
+        } } } } };

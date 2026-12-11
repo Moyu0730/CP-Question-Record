@@ -1,9 +1,10 @@
-\hbox to\hsize{\hss\begin{tabular}{|c|c|c|c|c|c|}\hline
-$P$ & $Q$ & NOT $P$ & $P$ AND $Q$ & $P$ OR $Q$ & $P$ XOR $Q$ \\ \hline
-0 & 0 & 1 & 0 & 0 & 0 \\
-0 & 1 & 1 & 0 & 1 & 1 \\
-1 & 0 & 0 & 0 & 1 & 1 \\
-1 & 1 & 0 & 1 & 1 & 0 \\ \hline
+\def\bz{\textcolor{cbnum}{0}}\def\bo{\textbf{1}}% 0 gray, 1 bold
+\hbox to\hsize{\hss\begin{tabular}{cccccc}\toprule
+P & Q & ! & \& & | & \textasciicircum{} \\ \midrule
+\bz & \bz & \bo & \bz & \bz & \bz \\
+\bz & \bo & \bo & \bz & \bo & \bo \\
+\bo & \bz & \bz & \bz & \bo & \bo \\
+\bo & \bo & \bz & \bo & \bo & \bz \\ \bottomrule
 \end{tabular}\hss}
-Use : XOR is addition without carry, $a \oplus a = 0$,
-$a + b = (a \oplus b) + 2(a \,\&\, b)$
+\eq{a \oplus a = 0, \quad a + b = (a \oplus b) + 2(a \,\&\, b)}
+{\cbuse XOR is addition without carry}

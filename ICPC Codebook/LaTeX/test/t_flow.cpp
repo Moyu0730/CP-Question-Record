@@ -4,12 +4,9 @@
 #include "../src/3-flow/bimatch.cpp"
 #include "../src/3-flow/km.cpp"
 #include "../src/3-flow/genmatch.cpp"
-#include "../src/3-flow/mincut.cpp"
-#include "../src/3-flow/gomoryhu.cpp"
-#include "../src/3-flow/matroid.cpp"
 mt19937_64 rng(8);
 int rnd( int l, int r ){ return uniform_int_distribution<int>(l, r)(rng); }
-DINIC din; MCMF mf; HK hk; KM km; BLOSSOM bl; STOERWAGNER sw; GOMORYHU gh; MATROID mi;
+DINIC din; MCMF mf; HK hk; KM km; BLOSSOM bl;
 signed main(){
   // assignment : MCMF min cost and KM max weight vs permutations
   for( int t = 0 ; t < 300 ; ++t ){
@@ -58,43 +55,6 @@ signed main(){
     }
     assert(bl.run() == dp[( 1 << n ) - 1]);
     for( int v = 1 ; v <= n ; ++v ) if( bl.match[v] ) assert(bl.match[bl.match[v]] == v && a[v][bl.match[v]]);
-  }
-  // stoer-wagner and gomory-hu vs brute
-  for( int t = 0 ; t < 200 ; ++t ){
-    int n = rnd(2, 8), m = rnd(0, 16);
-    sw.init(n); gh.init(n);
-    vector<array<int, 3>> es;
-    for( int i = 0 ; i < m ; ++i ){ int u = rnd(1, n), v = rnd(1, n), w = rnd(0, 10); if( u == v ) continue; sw.add_edge(u, v, w); gh.add_edge(u, v, w); es.pb({u, v, w}); }
-    auto cutv = [&]( int mask ){ int c = 0; for( auto [u, v, w] : es ) if( ( mask >> u & 1 ) != ( mask >> v & 1 ) ) c += w; return c; };
-    int best = LLINF;
-    for( int mask = 2 ; mask < ( 1 << ( n + 1 ) ) - 2 ; mask += 2 ) best = min(best, cutv(mask));
-    assert(sw.run() == best);
-    gh.run();
-    vector<int> par = gh.par, cw = gh.cut;
-    for( int s = 1 ; s <= n ; ++s ) for( int tt = s + 1 ; tt <= n ; ++tt ){
-      int b = LLINF;
-      for( int mask = 0 ; mask < ( 1 << ( n + 1 ) ) ; mask += 2 ) if( ( mask >> s & 1 ) && !( mask >> tt & 1 ) ) b = min(b, cutv(mask));
-      // min edge on the tree path s - tt
-      vector<int> dep(n + 1, -1); dep[1] = 0;
-      function<int( int )> D = [&]( int x ){ return dep[x] >= 0 ? dep[x] : dep[x] = D(par[x]) + 1; };
-      int x = s, y = tt, mn = LLINF;
-      while( x != y ){ if( D(x) < D(y) ) swap(x, y); mn = min(mn, cw[x]); x = par[x]; }
-      assert(mn == b);
-    }
-  }
-  // matroid intersection : largest colorful forest vs brute
-  for( int t = 0 ; t < 200 ; ++t ){
-    int nodes = rnd(2, 6), n = rnd(1, 10);
-    mi.items.cr; mi.nodes = nodes;
-    for( int i = 0 ; i < n ; ++i ) mi.items.pb({rnd(1, nodes), rnd(1, nodes), rnd(1, 4)});
-    int best = 0;
-    for( int mask = 0 ; mask < ( 1 << n ) ; ++mask ){
-      vector<bool> in(n); for( int i = 0 ; i < n ; ++i ) in[i] = mask >> i & 1;
-      if( mi.indep1(in) && mi.indep2(in) ) best = max(best, (int)__builtin_popcountll(mask));
-    }
-    auto res = mi.run(n);
-    vector<bool> in(n); for( int i : res ) in[i] = 1;
-    assert((int)res.sz == best && mi.indep1(in) && mi.indep2(in));
   }
   cout << "OK\n";
 }

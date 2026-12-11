@@ -1,18 +1,18 @@
 // Time Complexity $O(\log N)$ expected per operation
-// Usage : TREAP tr; tr.init(); int rt = 0;
+// Usage: TREAP tr; tr.init(); int rt = 0;
 //         rt = tr.merge(rt, tr.new_node(v)); // push back
-// Implicit key : a node's position = its in-order rank,
+// Implicit key: a node's position = its in-order rank,
 //   so the treap is an array with O(log N) cut / paste
-// split(t, k, a, b) : a = first k elements, b = the rest
-// Range [l, r] ( 1-based ) :
+// split(t, k, a, b): a = first k elements, b = the rest
+// Range [l, r] (1-based):
 //   split(rt, r, a, c); split(a, l - 1, a, b);
-//   use b ( sum[b], rev[b] ^= 1 ), then
+//   use b (sum[b], rev[b] ^= 1), then
 //   rt = merge(merge(a, b), c);
-// Insert v at position p : split(rt, p - 1, a, b),
+// Insert v at position p: split(rt, p - 1, a, b),
 //   rt = merge(merge(a, new_node(v)), b)
-// Key treap ( ordered set ) : split by value,
+// Key treap (ordered set): split by value,
 //   if( val[t] <= k ) a = t, split(rs[t], ...) else ...
-// More lazy tags ( add, assign ) : handle them in push
+// More lazy tags (add, assign): handle them in push
 // Node 0 is null, MAXT = max number of nodes
 struct TREAP {
   static const int MAXT = 1e6 + 5;
@@ -58,5 +58,4 @@ struct TREAP {
       split(ls[t], k, a, ls[t]);
     }
     pull(t);
-  }
-};
+  } };

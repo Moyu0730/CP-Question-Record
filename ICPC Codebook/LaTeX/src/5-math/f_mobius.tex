@@ -1,9 +1,9 @@
-$\mu(1) = 1$, $\mu(n) = 0$ if $p^2 \mid n$, else $(-1)^k$ ( $k$ distinct primes )
+$\mu(1) = 1$, $\mu(n) = 0$ if $p^2 \mid n$, else $(-1)^k$ ($k$ distinct primes)
 \eq{\sum_{d \mid n} \mu(d) = [n = 1], \quad \sum_{d \mid n} \varphi(d) = n}
 \eq{g(n) = \sum_{d \mid n} f(d) \iff f(n) = \sum_{d \mid n} \mu(d)\, g\!\left(\frac{n}{d}\right)}
 \eq{\sum_{i=1}^{n}\sum_{j=1}^{m} [\gcd(i, j) = 1] = \sum_{d \ge 1} \mu(d) \left\lfloor \frac{n}{d} \right\rfloor \left\lfloor \frac{m}{d} \right\rfloor}
-Use : linear sieve ( @{sieve} ) \code{mu[i * p] = i \% p ? -mu[i] : 0} ;
-$\lfloor n/d \rfloor$ takes $O(\sqrt{n})$ values, block \code{r = n / ( n / l )},
-then prefix sums of $\mu$ give $O(\sqrt{n})$ per query
+{\cbuse $\mu$ from the linear sieve (@{sieve}) \code{mu[i * p] = i \% p ? -mu[i] : 0} ;
+the floor takes $O(\sqrt{n})$ distinct values, loop over blocks \code{r = n / (n / l)}
+with prefix sums of $\mu$, $O(\sqrt{n})$ per query}
 \eq{\sigma_0(n) = \prod (e_i + 1), \quad \sigma_1(n) = \prod \frac{p_i^{e_i+1} - 1}{p_i - 1} \quad \left(n = \prod p_i^{e_i}\right)}
-Use : max $\sigma_0(n)$ is 1344 for $n \le 10^9$, 103680 for $n \le 10^{18}$
+\eq{\max_{n \le 10^9} \sigma_0(n) = 1344, \quad \max_{n \le 10^{18}} \sigma_0(n) = 103680}

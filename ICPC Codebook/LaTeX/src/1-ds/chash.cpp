@@ -1,13 +1,12 @@
 // Time Complexity $O(1)$ average per operation
-// Anti-hack hash : splitmix64 + random seed
-// Usage : unordered_map<int, int, HASH> mp;
-//         unordered_map<pii, int, HASH> mp2;
-// gp_hash_table : 3~6x faster insert / clear
+// Anti-hack hash: splitmix64 + random seed
+// Usage: unordered_map<int, int, HASH> mp; (key: int / pii)
+// gp_hash_table: 3~6x faster insert / clear
 //   #include<ext/pb_ds/assoc_container.hpp>
-//   ( ABOVE #define int long long, else CE )
+//   (ABOVE #define int long long, else CE)
 //   __gnu_pbds::gp_hash_table<int, int, HASH> gp;
 // mp.reserve(1 << 20) avoids rehashing
-// Custom struct key : also needs operator==
+// Custom struct key: also needs operator==
 struct HASH {
   static uint64_t splitmix64( uint64_t x ){
     x += 0x9e3779b97f4a7c15;
@@ -26,5 +25,4 @@ struct HASH {
   size_t operator()( pii p ) const {
     uint64_t h = splitmix64(p.F + seed());
     return splitmix64(h ^ p.S);
-  }
-};
+  } };

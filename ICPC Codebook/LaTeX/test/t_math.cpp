@@ -4,7 +4,6 @@
 #include "../src/5-math/modstruct.cpp"
 #include "../src/5-math/crt.cpp"
 #include "../src/5-math/ksm.cpp"
-#include "../src/5-math/mmi.cpp"
 #include "../src/5-math/comb.cpp"
 #include "../src/5-math/phi.cpp"
 #include "../src/5-math/matmul.cpp"
@@ -61,7 +60,7 @@ signed main(){
   }
   for( int t = 0 ; t < 1000 ; ++t ){
     int x = rnd(1, Mod - 1);
-    assert(x * mmi(x, Mod) % Mod == 1);
+    assert(x * ksm(x, Mod - 2, Mod) % Mod == 1);
   }
   cb.init(1000);
   for( int n = 0 ; n <= 30 ; ++n ){

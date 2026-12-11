@@ -75,7 +75,7 @@ signed main(){
     vector<pii> qq;
     for( int i = 0 ; i < q ; ++i ){ int l = rnd(1, n), r = rnd(l, n); mo.add_query(l, r, i); qq.pb({l, r}); }
     mo.run();
-    for( int i = 0 ; i < q ; ++i ) assert(mo.ans[i] == (int)set<int>(arr + qq[i].F, arr + qq[i].S + 1).sz);
+    for( int i = 0 ; i < q ; ++i ) assert(mo.res[i] == (int)set<int>(arr + qq[i].F, arr + qq[i].S + 1).sz);
   }
   // mo on tree : distinct colors on path
   for( int t = 0 ; t < 30 ; ++t ){
@@ -92,7 +92,7 @@ signed main(){
       set<int> cs; int a = qq[i].F, b = qq[i].S;
       while( a != b ){ if( dep[a] < dep[b] ) swap(a, b); cs.insert(arr[a]); a = par[a]; }
       cs.insert(arr[a]);
-      assert(mt.ans[i] == (int)cs.sz);
+      assert(mt.res[i] == (int)cs.sz);
     }
   }
   // wavelet

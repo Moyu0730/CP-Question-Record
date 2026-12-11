@@ -6,7 +6,6 @@
 #include "../src/8-string/aho.cpp"
 #include "../src/8-string/pam.cpp"
 #include "../src/8-string/sam.cpp"
-#include "../src/9-classic/dlx.cpp"
 mt19937_64 rng(12);
 int rnd( int l, int r ){ return uniform_int_distribution<int>(l, r)(rng); }
 string rstr( int n, int A ){ string s; for( int i = 0 ; i < n ; ++i ) s += char('a' + rnd(0, A - 1)); return s; }
@@ -104,7 +103,7 @@ signed main(){
     function<void( int, string )> dfs = [&]( int u, string cur ){
       if( u >= 2 ) assert(pals.count(cur) && pt.cnt[u] == occ(s, cur) && pt.len[u] == (int)cur.sz);
       for( int c = 0 ; c < 26 ; ++c ){
-        int v = pt.nx[u][c];
+        int v = pt.nxt[u][c];
         if( !v ) continue;
         char ch = 'a' + c;
         dfs(v, u == 0 ? string(1, ch) : ch + cur + ch);
@@ -127,51 +126,11 @@ signed main(){
     for( int q = 0 ; q < 30 ; ++q ){
       string p = rstr(rnd(1, 5), 3);
       int u = 0;
-      for( char c : p ){ if( u == -1 ) break; u = m.nx[u][c - 'a'] ? m.nx[u][c - 'a'] : -1; }
+      for( char c : p ){ if( u == -1 ) break; u = m.nxt[u][c - 'a'] ? m.nxt[u][c - 'a'] : -1; }
       int o = occ(s, p);
       if( u == -1 ) assert(o == 0);
       else assert(m.cnt[u] == o && o > 0);
     }
-  }
-  // DLX exact cover vs brute
-  for( int t = 0 ; t < 3000 ; ++t ){
-    int m = rnd(1, 8), r = rnd(1, 12);
-    vector<vector<int>> rows(r);
-    for( auto &row : rows ){
-      for( int c = 1 ; c <= m ; ++c ) if( rnd(0, 2) == 0 ) row.pb(c);
-      if( row.empty() ) row.pb(rnd(1, m));
-    }
-    bool ref = false;
-    for( int mask = 0 ; mask < ( 1 << r ) && !ref ; ++mask ){
-      vector<int> c(m + 1, 0);
-      for( int i = 0 ; i < r ; ++i ) if( mask >> i & 1 ) for( int x : rows[i] ) c[x]++;
-      bool ok = true;
-      for( int x = 1 ; x <= m ; ++x ) ok &= c[x] == 1;
-      ref = ok;
-    }
-    DLX d; d.init(m);
-    for( int i = 0 ; i < r ; ++i ) d.add_row(i, rows[i]);
-    bool got = d.dfs();
-    assert(got == ref);
-    if( got ){
-      vector<int> c(m + 1, 0);
-      for( int i : d.ans ) for( int x : rows[i] ) c[x]++;
-      for( int x = 1 ; x <= m ; ++x ) assert(c[x] == 1);
-    }
-  }
-  // DLX sudoku ( hard puzzle )
-  {
-    string g = "800000000003600000070090200050007000000045700000100030001000068008500010090000400";
-    DLX d; d.init(324);
-    for( int cell = 0 ; cell < 81 ; ++cell ) for( int v = 0 ; v < 9 ; ++v ){
-      if( g[cell] != '0' && g[cell] - '1' != v ) continue;
-      int r = cell / 9, c = cell % 9, b = r / 3 * 3 + c / 3;
-      d.add_row(cell * 9 + v, {cell + 1, 82 + r * 9 + v, 163 + c * 9 + v, 244 + b * 9 + v});
-    }
-    assert(d.dfs());
-    string sol(81, '0');
-    for( int x : d.ans ) sol[x / 9] = '1' + x % 9;
-    assert(sol == "812753649943682175675491283154237896369845721287169534521974368438526917796318452");
   }
   cout << "OK\n";
 }

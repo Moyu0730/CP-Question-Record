@@ -2,8 +2,8 @@
 %  2026 Code Book style ( XeLaTeX )
 %  Layout : A4, two columns, Consolas, gray line numbers,
 %           green italic comments, bold blue keywords
-%  Every block ( heading + code ) is ONE unbreakable \vbox,
-%  so an algorithm is never split across columns.
+%  Every block ( heading + code ) is an unbreakable \vbox; build.py cuts
+%  a long code block into two blocks when it would leave a column half empty.
 % ==================================================================
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{codebook}[2026/12/10 Code Book style]
@@ -15,6 +15,7 @@
 \RequirePackage{xcolor}
 \RequirePackage{fancyhdr}
 \RequirePackage{amsmath}
+\RequirePackage{booktabs}
 \RequirePackage{array}
 \RequirePackage[hidelinks, bookmarks=true, bookmarksnumbered=true]{hyperref}
 
@@ -24,6 +25,9 @@
 \setmonofont{Consolas}[BoldFont = Consolas Bold, ItalicFont = Consolas Italic,
   BoldItalicFont = Consolas Bold Italic]
 \setmathfont{Cambria Math}
+\setmathfont{Cambria Math}[version=bold, FakeBold=2]
+\SetMathAlphabet{\mathrm}{bold}{TU}{\rmdefault}{b}{n}
+\SetMathAlphabet{\mathit}{bold}{TU}{\rmdefault}{b}{it}
 \newfontfamily\symfont{Segoe UI Symbol}[ItalicFont = Segoe UI Symbol,
   BoldFont = Segoe UI Symbol, BoldItalicFont = Segoe UI Symbol]
 \renewcommand\familydefault{\ttdefault}
@@ -69,6 +73,7 @@
 \newcommand\cc[1]{\cbline{\ \ \ #1}}
 \newcommand\K[1]{\textcolor{cbkw}{\textbf{#1}}}           % keyword
 \newcommand\T[1]{\textcolor{cbkw}{#1}}                    % type / string
+\newcommand\TC[1]{{\bfseries\mathversion{bold}#1}}         % Time Complexity line
 \newcommand\C[1]{\textcolor{cbcm}{\itshape #1}}           % comment
 \newcommand\MV[1]{\textcolor{cbmv}{#1}}                   % Makefile $@ $<
 \newcommand\MP[1]{\textcolor{cbmp}{#1}}                   % Makefile %
@@ -108,11 +113,13 @@
 \newcommand\cbbody[1]{\vbox{#1\kern0pt}}
 
 % text block content ( formulas, checklists )
-\newenvironment{cbtext}{\par\cbsize\baselineskip\cblead
+\newenvironment{cbtext}{\par\cbsize\raggedright\baselineskip\cblead  % ragged : no stretched spaces
   \lineskiplimit0pt\lineskip2.5pt
   \abovedisplayskip1pt\belowdisplayskip1pt
   \abovedisplayshortskip0pt\belowdisplayshortskip1pt}{\par}
 \newcommand\eq[1]{\par\hbox to\hsize{\hss$\displaystyle #1$\hss}\par}
+\definecolor{cbuse}{HTML}{8C8C8C}
+\newcommand\cbuse{\color{cbuse}}                         % usage notes under formulas, lighter
 \newcommand\code[1]{\textcolor{cbred}{#1}}                  % inline code
 \newcommand\li[2][0]{\par\hangindent\dimexpr#1em+2em\relax
   \hangafter1\hskip#1em-\ #2\par}                          % list item
@@ -120,27 +127,25 @@
 \newcommand\stirs[2]{\genfrac{\{}{\}}{0pt}{}{#1}{#2}}      % Stirling 2nd
 
 % ---------------- table of contents ----------------
-\newcommand\tocsize{\fontsize{6.5pt}{7.2pt}\selectfont}
-\setlength\dbltextfloatsep{2pt}                           % TOC to text
+% one code-sized line per entry, flows through the columns like the code
 \newcommand\tocl[4]{% level, number, title, key
-  \hbox to\hsize{\vrule height5.4pt depth1.8pt width0pt\hskip\numexpr(#1-1)*6\relax pt%
+  \hbox to\hsize{\cbstrut\hskip\numexpr(#1-1)*6\relax pt%
     \ifnum#1=1 \textbf{#2 #3}\else #2 #3\fi
     \ \leaders\hbox to0.5em{\hss.\hss}\hfill\ \pageref{sec:#4}}}
-\newcommand\toccol[1]{\vtop{\hsize\tocw\tocsize\offinterlineskip #1}}
-\newlength\tocw
 
 % ---------------- scratch grid ----------------
 % rows are aligned to the column top, textheight = 86 rows
 \newlength\gridh \newlength\gridw
 \AtBeginDocument{%
   \setlength\gridh{\dimexpr\textheight/86\relax}%
-  \setlength\gridw{\dimexpr\columnwidth/29\relax}}
+  \setlength\gridw{\dimexpr(\columnwidth-0.3pt)/29\relax}}
 \newcommand\gridrow{\vbox to\gridh{\begingroup\color{cbgrid}%
   \hrule height0.3pt
-  \hbox to 29\gridw{\vrule width0.3pt height\dimexpr\gridh-0.6pt\relax
-    \leaders\hbox to\gridw{\hfil\vrule width0.3pt
-      height\dimexpr\gridh-0.6pt\relax}\hfill}%
+  \hbox to\dimexpr29\gridw+0.3pt{% 29 cells + the closing rule ( leaders drop a cell that does not fit )
+    \leaders\hbox to\gridw{\vrule width0.3pt
+      height\dimexpr\gridh-0.6pt\relax\hfil}\hfill
+    \vrule width0.3pt height\dimexpr\gridh-0.6pt\relax}%
   \vss\hrule height0.3pt\endgroup}}
-\newcommand\cbgridrest{\par\leaders\gridrow\vfill\newpage}
+\newcommand\cbgridrest{\par\leaders\gridrow\vskip0pt plus1fill\newpage} % fill beats the gaps' fil
 \newcommand\cbgridcol{\null\par\nointerlineskip
-  \leaders\gridrow\vfill\newpage}
+  \leaders\gridrow\vskip0pt plus1fill\newpage}

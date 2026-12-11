@@ -10,7 +10,6 @@
 #include "../src/7-dp/lcs.cpp"
 #include "../src/8-string/kmp.cpp"
 #include "../src/8-string/rhash.cpp"
-#include "../src/9-classic/josephus.cpp"
 mt19937_64 rng(5);
 int rnd( int l, int r ){ return uniform_int_distribution<int>(l, r)(rng); }
 int w[105], val[105], num[105], a[2005];
@@ -18,8 +17,8 @@ signed main(){
   // convex hull vs brute ( point is a hull vertex iff not inside / on others )
   for( int t = 0 ; t < 300 ; ++t ){
     int n = rnd(1, 30);
-    vector<Pt> p;
-    for( int i = 0 ; i < n ; ++i ) p.pb(Pt(rnd(-10, 10), rnd(-10, 10)));
+    vector<PT> p;
+    for( int i = 0 ; i < n ; ++i ) p.pb(PT(rnd(-10, 10), rnd(-10, 10)));
     auto h = convex_hull(p);
     int k = h.sz;
     if( k >= 3 ){
@@ -30,10 +29,10 @@ signed main(){
     }
   }
   // polar sort is ccw from +x
-  vector<Pt> ps;
+  vector<PT> ps;
   for( int i = 0 ; i < 200 ; ++i ){
-    Pt q(rnd(-5, 5), rnd(-5, 5));
-    if( !( q == Pt(0, 0) ) ) ps.pb(q);
+    PT q(rnd(-5, 5), rnd(-5, 5));
+    if( !( q == PT(0, 0) ) ) ps.pb(q);
   }
   sort(ALL(ps), polar_cmp);
   for( int i = 0 ; i + 1 < (int)ps.sz ; ++i ){
@@ -103,12 +102,6 @@ signed main(){
       int l1 = rnd(0, s.sz - 1), l2 = rnd(0, s.sz - 1), len = rnd(1, s.sz - max(l1, l2));
       assert(( hs.get(l1, l1 + len - 1) == hs.get(l2, l2 + len - 1) ) == ( s.substr(l1, len) == s.substr(l2, len) ));
     }
-    // josephus
-    int nn = rnd(1, 30), k = rnd(1, 10);
-    vector<int> ppl(nn); iota(ALL(ppl), 0);
-    int idx = 0;
-    while( ppl.sz > 1 ){ idx = ( idx + k - 1 ) % ppl.sz; ppl.erase(ppl.begin() + idx); }
-    assert(josephus(nn, k) == ppl[0]);
   }
   cout << "OK\n";
 }

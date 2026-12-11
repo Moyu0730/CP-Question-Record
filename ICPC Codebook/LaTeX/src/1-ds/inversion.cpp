@@ -1,14 +1,14 @@
 // Time Complexity $O(N\log N)$
 // Must be used with @{bit} BIT and @{disc} Discretization
-// Usage : INVERSION inv; inv.run(n, arr);
+// Usage: INVERSION inv; inv.run(n, arr);
 // Pairs i < j with arr[i] > arr[j], arr is modified
-// Idea : scan from left, count earlier values
+// Idea: scan from left, count earlier values
 //        that are greater than arr[i]
-// ( i - 1 ) - query(arr[i]) = # j < i, a[j] > a[i]
-// Equal values are not counted ( strict > )
-// Answer can reach $n(n-1)/2$ ( int is long long )
+// (i - 1) - query(arr[i]) = # j < i, a[j] > a[i]
+// Equal values are not counted (strict >)
+// Answer can reach $n(n-1)/2$ (int is long long)
 // Without DISC, values must be in [1, n]
-// Alternative : merge sort, count when a right
+// Alternative: merge sort, count when a right
 //               element is taken before left ones
 // Min adjacent swaps to sort = inversion count
 // arr is overwritten by ranks, copy it if needed
@@ -24,5 +24,4 @@ struct INVERSION {
       bit.update(arr[i], 1);
     }
     return res;
-  }
-};
+  } };
