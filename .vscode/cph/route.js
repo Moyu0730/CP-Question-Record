@@ -94,8 +94,11 @@ module.exports = (problem, ext) => {
 
 // 新檔自動帶入的 snippet（VS Code 使用者 snippet 檔，取第一個 snippet）
 const SNIPPET_DIR = require("path").join(process.env.APPDATA, "Code", "User", "snippets");
-const snippetFile = (relPath) =>
-    /^AtCoder\/(Beginner|Regular|Grand) Contest /.test(relPath) ? "abc-atcoder-templete-c++.code-snippets" : "cp-templete-c++.code-snippets";
+// 每台電腦的 snippet 檔名拼法不同（template / templete），依序取第一個存在的
+const snippetFiles = (relPath) =>
+    /^AtCoder\/(Beginner|Regular|Grand) Contest /.test(relPath)
+        ? ["abc-atcoder-template.code-snippets", "abc-atcoder-templete-c++.code-snippets"]
+        : ["cp-template-c++.code-snippets", "cp-templete-c++.code-snippets"];
 
 // 檔頭 "/* Question : OJ Number */" 的 OJ 名稱
 const HEADER_OJ = {
@@ -106,8 +109,8 @@ const HEADER_OJ = {
 module.exports.snippet = (problem, relPath) => {
     const fs = require("fs");
     const path = require("path");
-    const SNIPPET_FILE = path.join(SNIPPET_DIR, snippetFile(relPath));
-    if (!relPath.endsWith(".cpp") || !fs.existsSync(SNIPPET_FILE)) return null;
+    const SNIPPET_FILE = snippetFiles(relPath).map((f) => path.join(SNIPPET_DIR, f)).find((f) => fs.existsSync(f));
+    if (!relPath.endsWith(".cpp") || !SNIPPET_FILE) return null;
 
     const snippets = JSON.parse(fs.readFileSync(SNIPPET_FILE, "utf8"));
     const first = Object.values(snippets)[0];
