@@ -1,5 +1,114 @@
 # CP-Question-Record
 
+### 【Codeforces】Educational Codeforces Round 197 - D. Weight of All Permutations
+ 
+**Solved**
+ 
+。Combinatorics + Contribution Technique - O($N\log{N}$)
+ 
+* Complexity Analysis
+    * Factorial preprocessing, done once for all test cases ⮕ O($N$)
+    * Counting occurrences of each value with `map` ⮕ O($N\log{N}$)
+    * Total Time Complexity ⮕ O($N\log{N}$)
+* Core Concepts
+    * Weight as Cut Points
+        * Scanning from left to right, the first element always opens a segment, and every adjacent pair with different values opens a new one <br>
+            &nbsp; &nbsp; $\displaystyle \text{weight}(b) = 1 + \sum_{i=1}^{n-1} [\, b_i \neq b_{i+1} \,]$
+        * For `1 2 2 2 2 1`, the cut points are `1|2` and `2|1`, so the weight is $1 + 2 = 3$
+    * Contribution Technique
+        * Summing the weight over all $n!$ permutations gives $n!$ from the constant $1$, plus the total number of cut points
+        * Imagine a table where each row is a permutation, each column is a cut position $(i, i+1)$, and a cell is marked when that permutation has a cut there
+            * Counting row by row is the original definition of weight
+            * Counting column by column gives the same total, and each column is much easier to analyze
+        * So instead of asking how many cuts each permutation has, ask how many permutations have a cut at position $(i, i+1)$
+    * Every Position Contributes the Same
+        * Whether $(i, i+1)$ is a cut depends **only** on which two indices are placed in these two slots
+        * Fix an ordered index pair $(x, y)$ in the two slots, then the remaining $n-2$ indices fill the remaining $n-2$ slots in $(n-2)!$ ways
+        * This count does not depend on $i$, so all $n-1$ positions have exactly the same number of cuts
+        * Example with `1 2 3 1`
+            * Slots 1 and 2 hold indices $(1, 2)$ ⮕ permutations `(1,2,3,4)` and `(1,2,4,3)`, which is $2! = 2$ permutations
+            * Slots 2 and 3 hold indices $(1, 2)$ ⮕ permutations `(3,1,2,4)` and `(4,1,2,3)`, still $2$ permutations
+    * Counting Index Pairs with Different Values
+        * Let $c_v$ be the number of occurrences of value $v$, and let $D$ be the number of ordered index pairs $(x, y)$ with $a_x \neq a_y$
+        * Version A, excluding $x = y$ <br>
+            &nbsp; &nbsp; $\displaystyle D = n(n-1) - \sum_v c_v(c_v - 1)$
+        * Version B, including $x = y$ <br>
+            &nbsp; &nbsp; $\displaystyle D = n^2 - \sum_v c_v^2$
+        * Both versions are equal
+            * Expanding version A gives $n^2 - n - \sum_v c_v^2 + \sum_v c_v$
+            * Every element belongs to exactly one value, so $\sum_v c_v = n$, and the two $n$ terms cancel
+            * Intuitively, version B adds the $n$ pairs $(x, x)$ to both the total and the same-value count, so the difference is unchanged
+        * Example with `1 2 3 1` ⮕ $c = \lbrace 2, 1, 1 \rbrace$
+            * Version A ⮕ $12 - 2 = 10$
+            * Version B ⮕ $16 - 6 = 10$
+    * Final Formula
+        * Each position has $D \cdot (n-2)!$ cuts, there are $n-1$ positions, and $(n-1) \cdot (n-2)! = (n-1)!$ <br>
+            &nbsp; &nbsp; $\displaystyle \boxed{\text{Answer} = n! + (n-1)! \cdot \Big( n^2 - \sum_v c_v^2 \Big)}$
+        * When $n = 1$, there is no adjacent position, and the formula still gives $1! + 0! \cdot 0 = 1$
+* Solution Strategy
+    1. Factorial Preprocessing
+        * Set `fac[0] = 1`, then compute `fac[i] = i * fac[i-1] % M` for `i` in `[1, MAXN)`
+    2. Count Occurrences
+        * Use `map<int, int>` to count $c_v$, since $a_i$ can be up to $10^9$
+    3. Compute $D$
+        * Accumulate $\sum_v c_v^2$, then `D = ((n * n) % M - sum + M) % M`
+    4. Compute the Answer
+        * `res = (fac[n] + fac[n-1] * D) % M`
+* Verification
+    * `1 2 1` ⮕ $3! + 2! \cdot (9 - 5) = 6 + 8 = 14$
+    * `5 5 5 5` ⮕ $4! + 3! \cdot (16 - 16) = 24$
+    * `1 2 3 1` ⮕ $4! + 3! \cdot (16 - 6) = 24 + 60 = 84$
+ 
+> [!NOTE]
+> * **Wrong Modulus** ⮕ The modulus of this problem is `998244353`, not `1e9 + 7`. Copying `M` from the template gives a wrong answer as soon as the result exceeds the modulus
+> * **Adding the Wrong Value After Subtraction** ⮕ Writing `( ( n * n ) % M - res ) % M + res` adds $\sum_v c_v^2$ back, so the line only leaves $n^2 \bmod M$. For `1 2 1` this gives $9 \times 2 \times 1! + 3! = 24$ instead of `14`. The fix is `( ( n * n ) % M - res + M ) % M`
+> * **`fac[0]` Not Initialized** ⮕ Starting from `fac[1] = 1` leaves the global `fac[0] = 0`
+>     * When $n = 2$, `fac[n-2]` is `fac[0] = 0`, so `1 2` gives `2` instead of `4`
+>     * When $n = 1$, `fac[n-2]` reads `fac[-1]`, which is undefined behavior. It only works by luck because `(n - 1) = 0` was multiplied first
+>     * Set `fac[0] = 1`, and use `fac[n-1]` directly instead of `(n - 1) * fac[n-2]`
+> * **Out of Bounds in Preprocessing** ⮕ `for( int i = 2 ; i <= MAXN ; ++i )` writes `fac[MAXN]`, but the valid indices of `int fac[MAXN]` are `0` to `MAXN - 1`. Use `i < MAXN`
+> * **Overflow** ⮕ $n^2$ can be up to $9 \times 10^{10}$, and `fac[n-1]` can be close to $10^9$. Reduce $D$ modulo `M` before multiplying, or the product exceeds the range of `long long`
+> * **Where I Got Stuck in the Derivation**
+>     * Why the answer can be counted position by position ⮕ Draw the permutation-by-position table and count the marks column by column instead of row by row
+>     * Why every position has the same count ⮕ Fixing the two slots always leaves $n-2$ indices for $n-2$ slots, so each ordered pair appears exactly $(n-2)!$ times at **any** position
+>     * Why $n(n-1) - \sum_v c_v(c_v - 1)$ equals $n^2 - \sum_v c_v^2$ ⮕ Both terms of version B include the same $n$ pairs $(x, x)$, which cancel because $\sum_v c_v = n$
+ 
+
+### 【Codeforces】Educational Codeforces Round 197 - C. Suitable Pairs
+
+**Solved**
+
+。Sliding Window + Map - O($N\log{N}$)
+
+* Complexity Analysis
+    * Each element does a constant number of `map` operations ⮕ O($\log{N}$)
+    * Total Time Complexity ⮕ O($N\log{N}$)
+* Core Concepts
+    * Only Two Candidates for Each $j$
+        * Let $x = a_j$, and look at the previous positions of $x$
+            * Last occurrence `p1` ⮕ no $x$ in between, possibly suitable
+            * Second last occurrence `p2` ⮕ exactly one $x$ in between, possibly suitable
+            * Any earlier occurrence ⮕ at least two $x$ in between, never suitable
+    * Distinct Window
+        * `idx` is the smallest index such that $[idx, j-1]$ is pairwise distinct
+        * The inside of $(p, j)$ is $[p+1, j-1]$, so $(p, j)$ is suitable if and only if $p + 1 \ge idx$
+* Solution Strategy
+    1. Initialization
+        * Use 1-indexed positions, so `0` in `p1` and `p2` means the value has not appeared
+        * Set `idx = 1`
+    2. Count the Pairs Ending at `i`
+        * If `p1[tmp]` exists and `p1[tmp] + 1 >= idx` ⮕ `++res`
+        * If `p2[tmp]` exists and `p2[tmp] + 1 >= idx` ⮕ `++res`
+    3. Update After Counting
+        * `idx = max(idx, p1[tmp] + 1)`, since the window can only contain one `tmp`
+        * Shift the positions ⮕ `p2[tmp] = p1[tmp]`, `p1[tmp] = i`
+
+> [!NOTE]
+> * **Missing the Second Last Occurrence** ⮕ A common mistake is adding at most one pair for each $j$. Only the elements strictly between $i$ and $j$ must be distinct, so $a_i$ itself may appear once more inside. For `1 1 1`, $(1, 3)$ is also suitable because the inside is `[1]`, so the answer is `3`, not `2`
+> * **Outdated Position in the Queue** ⮕ If the window is kept in a `queue`, a repeated value must be removed from the front and pushed again at the back. Otherwise it is popped too early, and `1 2 1 2 1` gives `2` instead of `3`
+> * **Off by One** ⮕ The condition `p1[tmp] > idx` misses `p = idx - 1` and `p = idx`, so `1 1` gives `0` instead of `1`. The inside starts from `p + 1`, so the condition must be `p + 1 >= idx`
+> * **Wrong Expected Outputs in Custom Tests** ⮕ A wrong expected output ( e.g. `1 1 1` ⮕ `2` ) lets a wrong solution pass. Verify small cases by hand or with a brute force
+
 ### 【AtCoder】Beginner Contest 450 - E. Fibonacci String
 
 **Solved**
